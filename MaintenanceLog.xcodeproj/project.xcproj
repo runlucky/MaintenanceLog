@@ -55,6 +55,7 @@
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MaintenanceLog/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "整備記録",
         "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "給油したガソリンスタンドを記録するために、現在地を使います。",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
