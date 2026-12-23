@@ -35,6 +35,16 @@ import UniformTypeIdentifiers
         #expect(properties[kCGImagePropertyPixelHeight] as? Int == 400)
     }
 
+    @Test func 表示する写真は枠の大きさまで縮める() async throws {
+        let state = AttachmentImageViewState()
+        await state.load(try photo(width: 400, height: 300), longSide: 100)
+        let image = try #require(state.image)
+        #expect(image.width == 75 && image.height == 100)
+
+        await state.load(nil, longSide: 100)
+        #expect(state.image == nil)
+    }
+
     @Test func 選んだ写真を添付にする() async throws {
         let loader = AttachmentLoader()
         let data = try photo(width: 40, height: 30)
