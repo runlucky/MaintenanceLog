@@ -23,7 +23,7 @@ struct InspectionDetailView: View {
                         if !inspection.attachments.isEmpty { AttachmentStrip(inspection.attachments, data: state.data) }
                     }
                 }
-                ForEach(inspection.items.grouped(by: \.device)) { device in
+                ForEach(state.devices) { device in
                     Section {
                         ForEach(device.items) { InspectionItemRow(item: $0, result: inspection.results[$0.id]) }
                     } header: {

@@ -90,6 +90,9 @@ import Observation
 
     // MARK: 項目
 
+    /// 装置ごとにまとめた項目
+    var devices: [InspectionGroup] { inspection.items.grouped(by: \.device) }
+
     /// 入力を続ける項目
     var nextItem: InspectionItem? { inspection.nextItem(after: nil) }
 

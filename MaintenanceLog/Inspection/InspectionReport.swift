@@ -35,7 +35,17 @@ struct InspectionReport {
             texts.append(String(head))
             rest = rest[head.endIndex...].drop(while: \.isNewline)
         } while !rest.isEmpty
-        return texts.enumerated().map { ReportPage(inspection: inspection, summary: $1, number: $0 + 1, count: texts.count) }
+        return texts.enumerated().map { ReportPage(inspection: inspection, columns: columns, summary: $1, number: $0 + 1, count: texts.count) }
+    }
+
+    /// 左右の2列に分けた項目の表
+    private var columns: [[ReportDevice]] {
+        let items = inspection.items
+        // 装置の見出しの分を足して、だいたい同じ長さになる所で分ける
+        let half = items.count / 2 + 2
+        return [items[..<half], items[half...]].map { column in
+            Array(column).grouped(by: \.device).map { ReportDevice(name: $0.name, parts: $0.items.grouped(by: \.part)) }
+        }
     }
 
     /// 1ページに入る、いちばん長い先頭の部分
@@ -50,7 +60,7 @@ struct InspectionReport {
     }
 
     private func fits(_ text: Substring, onFirstPage: Bool) -> Bool {
-        let renderer = ImageRenderer(content: ReportPage(inspection: inspection, summary: String(text), number: onFirstPage ? 1 : 2, count: 2))
+        let renderer = ImageRenderer(content: ReportPage(inspection: inspection, columns: columns, summary: String(text), number: onFirstPage ? 1 : 2, count: 2))
         renderer.proposedSize = ProposedViewSize(width: paper.width, height: nil)
         var height = CGFloat.infinity
         renderer.render { size, _ in height = size.height }
@@ -58,8 +68,16 @@ struct InspectionReport {
     }
 }
 
+/// 装置の項目を、箇所ごとにまとめたもの
+private struct ReportDevice: Identifiable {
+    let name: String
+    let parts: [InspectionGroup]
+    var id: InspectionItem.ID? { parts.first?.id }
+}
+
 private struct ReportPage: View {
     let inspection: Inspection
+    let columns: [[ReportDevice]]
     let summary: String
     let number: Int
     let count: Int
@@ -75,7 +93,9 @@ private struct ReportPage: View {
             }
             if number == 1 {
                 ReportFields(inspection: inspection)
-                ResultTable(inspection: inspection)
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(columns, id: \.first?.id) { ResultColumn(devices: $0, results: inspection.results) }
+                }
                 Text(verbatim: """
                     レ 異状なし  × 交換  △ 修理  A 調整  T 締付  C 清掃  L 給油  該当なし 装置が付いていない  省略 次の※により省略
                     ※1 前回の点検からの走行距離が1年あたり1,500km以下のとき省略できる(前回の点検をしていないときを除く)  ※2 白金プラグかイリジウム・プラグのとき省略できる
@@ -150,28 +170,13 @@ private struct ReportField: View {
     }
 }
 
-/// 項目の表。左右の2列に分ける
-private struct ResultTable: View {
-    let inspection: Inspection
-
-    var body: some View {
-        let items = inspection.items
-        // 装置の見出しの分を足して、だいたい同じ長さになる所で分ける
-        let half = items.count / 2 + 2
-        HStack(alignment: .top, spacing: 8) {
-            ResultColumn(items: Array(items[..<half]), results: inspection.results)
-            ResultColumn(items: Array(items[half...]), results: inspection.results)
-        }
-    }
-}
-
 private struct ResultColumn: View {
-    let items: [InspectionItem]
+    let devices: [ReportDevice]
     let results: [InspectionItem.ID: InspectionResult]
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(items.grouped(by: \.device)) { device in
+            ForEach(devices) { device in
                 Text(verbatim: device.name)
                     .bold()
                     .padding(.horizontal, 3)
@@ -179,7 +184,7 @@ private struct ResultColumn: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(white: 0.88))
                     .border(.black, width: 0.3)
-                ForEach(device.items.grouped(by: \.part)) { part in
+                ForEach(device.parts) { part in
                     HStack(spacing: 0) {
                         if !part.name.isEmpty {
                             Text(verbatim: part.name)

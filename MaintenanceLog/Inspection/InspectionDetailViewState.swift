@@ -18,6 +18,9 @@ import Observation
     /// 消したあとも、画面が閉じるまでは内容を出しておく
     var inspection: Inspection? { deleted ?? dependencies.store.inspection(id) }
 
+    /// 装置ごとにまとめた項目
+    var devices: [InspectionGroup] { inspection?.items.grouped(by: \.device) ?? [] }
+
     var conflict: OdometerConflict? {
         inspection.flatMap { OdometerConflict(.inspection($0), among: dependencies.store.records(of: vehicleID)) }
     }

@@ -6,7 +6,7 @@ struct InspectionItemsView: View {
 
     var body: some View {
         let inspection = state.inspection
-        List(inspection.items.grouped(by: \.device)) { device in
+        List(state.devices) { device in
             Section {
                 ForEach(device.items) { item in
                     NavigationLink(value: InspectionFormViewState.Route.item(item.id)) {
