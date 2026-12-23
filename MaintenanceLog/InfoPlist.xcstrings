@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location is used to record the gas station where you refueled."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給油したガソリンスタンドを記録するために、現在地を使います。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
