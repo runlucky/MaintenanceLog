@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode（ユーザごとの状態）
+xcuserdata/
+
+# ビルド成果物
+build/
+DerivedData/
+*.ipa
+*.dSYM/
+*.dSYM.zip
+*.xcarchive/
+*.xcresult/
+
+# Swift Package Manager
+.build/
+.swiftpm/
