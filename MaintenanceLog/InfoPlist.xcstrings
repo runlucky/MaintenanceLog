@@ -5,6 +5,12 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MaintenanceLog"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
