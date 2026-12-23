@@ -2,11 +2,11 @@ import PhotosUI
 import SwiftUI
 
 /// 写真やPDFを足したり外したりする欄
-struct AttachmentsFormSection: View {
+struct AttachmentsFormSectionView: View {
     let title: LocalizedStringKey
     var allowsPDF = false
     @Binding var attachments: [Attachment]
-    @Bindable var loader: AttachmentLoader
+    @Bindable var loader: AttachmentLoaderViewState
     let data: (Attachment) -> Data?
     @State private var picked: [PhotosPickerItem] = []
     @State private var importing = false
@@ -14,7 +14,7 @@ struct AttachmentsFormSection: View {
     var body: some View {
         Section(title) {
             if !attachments.isEmpty {
-                AttachmentStrip(attachments, data: data) { attachment in attachments.removeAll { $0.id == attachment.id } }
+                AttachmentStripView(attachments, data: data) { attachment in attachments.removeAll { $0.id == attachment.id } }
             }
             PhotosPicker(selection: $picked, matching: .images) { Label("写真を追加", systemImage: "photo.badge.plus") }
                 .disabled(loader.loading)
@@ -48,11 +48,11 @@ struct AttachmentsFormSection: View {
 }
 
 extension View {
-    func loadingFailureAlert(_ loader: AttachmentLoader) -> some View { modifier(LoadingFailureAlert(loader: loader)) }
+    func loadingFailureAlert(_ loader: AttachmentLoaderViewState) -> some View { modifier(LoadingFailureAlert(loader: loader)) }
 }
 
 private struct LoadingFailureAlert: ViewModifier {
-    @Bindable var loader: AttachmentLoader
+    @Bindable var loader: AttachmentLoaderViewState
 
     func body(content: Content) -> some View {
         content.alert("追加できませんでした", item: $loader.failure) { _ in } message: { failure in

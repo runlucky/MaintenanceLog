@@ -8,7 +8,7 @@ struct RecordListView: View {
         List(months) { month in
             Section {
                 ForEach(month.rows) { row in
-                    NavigationLink(value: HomeViewState.Route.record(row.id, of: vehicleID)) { RecordRow(row: row) }
+                    NavigationLink(value: HomeViewState.Route.record(row.id, of: vehicleID)) { RecordRowView(row: row) }
                 }
             } header: {
                 Text(month.id, format: .dateTime.year().month(.wide))
@@ -22,7 +22,7 @@ struct RecordListView: View {
     }
 }
 
-private struct RecordRow: View {
+private struct RecordRowView: View {
     let row: HomeViewState.Row
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -30,8 +30,8 @@ private struct RecordRow: View {
         Label {
             (textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .top))) {
                 VStack(alignment: .leading) {
-                    RecordTitle(record: row.record)
-                    WrappingRow {
+                    RecordTitleView(record: row.record)
+                    WrappingRowView {
                         Text(row.record.date, format: .dateTime.month().day())
                         if let odometer = row.record.odometer { Text("\(odometer) km") }
                     }
@@ -59,7 +59,7 @@ private struct RecordRow: View {
     }
 }
 
-private struct RecordTitle: View {
+private struct RecordTitleView: View {
     let record: Record
 
     var body: some View {

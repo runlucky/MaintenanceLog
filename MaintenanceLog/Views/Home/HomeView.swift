@@ -7,15 +7,15 @@ struct HomeView: View {
 
     var body: some View {
         switch state.content {
-        case .registration: RegistrationScreen(state: state.registration())
-        case .records(let vehicle): RecordsScreen(state: state, vehicle: vehicle)
+        case .registration: RegistrationScreenView(state: state.registration())
+        case .records(let vehicle): RecordsScreenView(state: state, vehicle: vehicle)
         case .unreadable: UnreadableView(retry: state.retry)
         }
     }
 }
 
 /// `registration()`は呼ぶたびに新しい状態を作るので、最初の1つを持ち続けて、入力中の内容が消えないようにする
-private struct RegistrationScreen: View {
+private struct RegistrationScreenView: View {
     @State private var state: VehicleFormViewState
 
     init(state: VehicleFormViewState) { self.state = state }
@@ -23,7 +23,7 @@ private struct RegistrationScreen: View {
     var body: some View { VehicleFormView(state: state) }
 }
 
-private struct RecordsScreen: View {
+private struct RecordsScreenView: View {
     @Bindable var state: HomeViewState
     let vehicle: Vehicle
 
@@ -33,7 +33,7 @@ private struct RecordsScreen: View {
                 .id(vehicle.id)
                 .navigationTitle(vehicle.name)
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbarTitleMenu { VehicleMenu(vehicles: state.vehicles, selection: $state.selection, add: state.addVehicle) }
+                .toolbarTitleMenu { VehicleMenuView(vehicles: state.vehicles, selection: $state.selection, add: state.addVehicle) }
                 .toolbar {
                     // 同じ場所に2つ置くと、名前の長い乗り物では「…」に隠れる
                     ToolbarItem(placement: .topBarTrailing) {
@@ -69,7 +69,7 @@ private struct RouteView: View {
     }
 }
 
-private struct VehicleMenu: View {
+private struct VehicleMenuView: View {
     let vehicles: [Vehicle]
     @Binding var selection: Vehicle.ID?
     let add: () -> Void
@@ -96,7 +96,7 @@ private struct AddRecordButtons: ToolbarContent {
                 Button(kind.title, systemImage: "plus") { state.add(kind) }
             } else {
                 Menu("その他の記録", systemImage: "plus") {
-                    ForEach(others, id: \.self) { AddRecordButton(kind: $0, state: state) }
+                    ForEach(others, id: \.self) { AddRecordButtonView(kind: $0, state: state) }
                 }
             }
         }
@@ -110,7 +110,7 @@ private struct AddRecordButtons: ToolbarContent {
     }
 }
 
-private struct AddRecordButton: View {
+private struct AddRecordButtonView: View {
     let kind: RecordKind
     let state: HomeViewState
 

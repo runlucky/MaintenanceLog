@@ -6,7 +6,7 @@ struct InspectionFormView: View {
 
     var body: some View {
         NavigationStack(path: $state.path) {
-            InspectionForm(state: state)
+            InspectionFormContentView(state: state)
                 .navigationTitle("法定点検")
                 .navigationSubtitle(state.vehicleName)
                 .navigationBarTitleDisplayMode(.inline)
@@ -23,7 +23,7 @@ struct InspectionFormView: View {
     }
 }
 
-private struct InspectionForm: View {
+private struct InspectionFormContentView: View {
     @Bindable var state: InspectionFormViewState
 
     var body: some View {
@@ -36,9 +36,9 @@ private struct InspectionForm: View {
                     if state.isCompletedElsewhere {
                         Label("ほかの端末で完了にした点検です。ここで直した内容を残すには、「完了にする」を押してください。", systemImage: "exclamationmark.triangle")
                     }
-                    BasicsSection(kind: $state.inspection.kind, date: $state.inspection.date, odometer: $state.inspection.odometer, today: state.today)
-                    NumbersSection(frameNumber: $state.inspection.frameNumber, plateNumber: $state.inspection.plateNumber)
-                    ItemsSection(filled: inspection.filledCount, count: inspection.items.count, next: state.nextItem)
+                    BasicsSectionView(kind: $state.inspection.kind, date: $state.inspection.date, odometer: $state.inspection.odometer, today: state.today)
+                    NumbersSectionView(frameNumber: $state.inspection.frameNumber, plateNumber: $state.inspection.plateNumber)
+                    ItemsSectionView(filled: inspection.filledCount, count: inspection.items.count, next: state.nextItem)
                     Section("点検した人") {
                         Picker("点検した人", selection: $state.inspectorIsOwner) {
                             Text("自分").tag(true)
@@ -46,17 +46,17 @@ private struct InspectionForm: View {
                         }
                         .pickerStyle(.segmented)
                         .id(InspectionProblem.inspector)
-                        PerformerFields(performer: $state.inspection.inspector)
+                        PerformerFieldsView(performer: $state.inspection.inspector)
                     }
-                    ServiceSection(inspection: $state.inspection, servicedOn: $state.servicedOn, mechanicIsOwner: $state.mechanicIsOwner, today: state.today)
+                    ServiceSectionView(inspection: $state.inspection, servicedOn: $state.servicedOn, mechanicIsOwner: $state.mechanicIsOwner, today: state.today)
                     Section {
-                        NumberField("金額", value: $state.inspection.amount, unit: "円")
+                        NumberFieldView("金額", value: $state.inspection.amount, unit: "円")
                             .keyboardType(.numberPad)
                     }
-                    AttachmentsFormSection(
+                    AttachmentsFormSectionView(
                         title: "添付", allowsPDF: true, attachments: $state.inspection.attachments, loader: state.attachmentLoader, data: state.data
                     )
-                    ProblemsSection(problems: state.problems, next: state.nextItem) { problem in
+                    ProblemsSectionView(problems: state.problems, next: state.nextItem) { problem in
                         withAnimation { scroll.scrollTo(problem, anchor: .center) }
                     }
                 }
@@ -67,7 +67,7 @@ private struct InspectionForm: View {
     }
 }
 
-private struct BasicsSection: View {
+private struct BasicsSectionView: View {
     @Binding var kind: InspectionKind
     @Binding var date: Date
     @Binding var odometer: Int?
@@ -80,7 +80,7 @@ private struct BasicsSection: View {
             }
             .pickerStyle(.segmented)
             DatePicker("点検日", selection: $date, in: ...max(date, today), displayedComponents: .date)
-            NumberField("総走行距離", value: $odometer, unit: "km", isRequired: true)
+            NumberFieldView("総走行距離", value: $odometer, unit: "km", isRequired: true)
                 .keyboardType(.numberPad)
                 .id(InspectionProblem.odometer)
         } footer: {
@@ -89,16 +89,16 @@ private struct BasicsSection: View {
     }
 }
 
-private struct NumbersSection: View {
+private struct NumbersSectionView: View {
     @Binding var frameNumber: String
     @Binding var plateNumber: String
 
     var body: some View {
         Section {
-            LabeledTextField("車台番号", text: $frameNumber)
+            LabeledTextFieldView("車台番号", text: $frameNumber)
                 .textInputAutocapitalization(.characters)
                 .id(InspectionProblem.number)
-            LabeledTextField("ナンバー", text: $plateNumber)
+            LabeledTextFieldView("ナンバー", text: $plateNumber)
         } header: {
             Text("車台番号とナンバー")
         } footer: {
@@ -108,7 +108,7 @@ private struct NumbersSection: View {
     }
 }
 
-private struct ItemsSection: View {
+private struct ItemsSectionView: View {
     let filled: Int
     let count: Int
     let next: InspectionItem?
@@ -128,20 +128,20 @@ private struct ItemsSection: View {
     }
 }
 
-private struct PerformerFields: View {
+private struct PerformerFieldsView: View {
     @Binding var performer: Performer
 
     var body: some View {
-        LabeledTextField(performer.isOwner ? "氏名" : "氏名か店名", text: $performer.name, isRequired: true)
+        LabeledTextFieldView(performer.isOwner ? "氏名" : "氏名か店名", text: $performer.name, isRequired: true)
             .textContentType(performer.isOwner ? .name : .organizationName)
         if !performer.isOwner {
-            LabeledTextField("住所", text: $performer.address, isRequired: true, axis: .vertical)
+            LabeledTextFieldView("住所", text: $performer.address, isRequired: true, axis: .vertical)
                 .textContentType(.fullStreetAddress)
         }
     }
 }
 
-private struct ServiceSection: View {
+private struct ServiceSectionView: View {
     @Binding var inspection: Inspection
     @Binding var servicedOn: Date
     @Binding var mechanicIsOwner: Bool?
@@ -155,7 +155,7 @@ private struct ServiceSection: View {
                 .accessibilityLabel("整備の概要")
                 .id(InspectionProblem.summary)
             if !items.isEmpty {
-                ForEach(items) { InspectionItemRow(item: $0, result: inspection.results[$0.id]) }
+                ForEach(items) { InspectionItemRowView(item: $0, result: inspection.results[$0.id]) }
                 DatePicker("整備を完了した日", selection: $servicedOn, in: inspection.date...max(inspection.date, today), displayedComponents: .date)
                 Picker("整備した人", selection: $mechanicIsOwner) {
                     Text("点検した人と同じ").tag(Bool?.none)
@@ -163,7 +163,7 @@ private struct ServiceSection: View {
                     Text("店など、自分以外").tag(Bool?.some(false))
                 }
                 .id(InspectionProblem.mechanic)
-                if let mechanic = Binding($inspection.mechanic) { PerformerFields(performer: mechanic) }
+                if let mechanic = Binding($inspection.mechanic) { PerformerFieldsView(performer: mechanic) }
             }
         } header: {
             Text("整備の概要")
@@ -174,7 +174,7 @@ private struct ServiceSection: View {
 }
 
 /// 完了にするのに足りないもの。タップすると、その欄へ移動する
-private struct ProblemsSection: View {
+private struct ProblemsSectionView: View {
     let problems: [InspectionProblem]
     let next: InspectionItem?
     let scroll: (InspectionProblem) -> Void
@@ -194,7 +194,7 @@ private struct ProblemsSection: View {
                 case .omission(let item):
                     NavigationLink(value: InspectionFormViewState.Route.item(item.id)) {
                         VStack(alignment: .leading) {
-                            JapaneseText("\(item.heading) \(item.name)")
+                            JapaneseTextView("\(item.heading) \(item.name)")
                             Text("続けて省略することはできません").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
@@ -237,7 +237,7 @@ private struct FinishButtons: ViewModifier {
                     Button("完了にする", action: complete)
                     Button("直す", role: .cancel) {}
                 } message: {
-                    CompletionMessage(state: state)
+                    CompletionMessageView(state: state)
                 }
                 .interactiveDismissDisabled(state.attachmentLoader.loading)
         }
@@ -253,7 +253,7 @@ private struct FinishButtons: ViewModifier {
     }
 }
 
-private struct CompletionMessage: View {
+private struct CompletionMessageView: View {
     let state: InspectionFormViewState
 
     var body: some View {

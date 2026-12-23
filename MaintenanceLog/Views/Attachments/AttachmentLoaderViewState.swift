@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// 選んだ写真やPDFを読み込んで、添付にする
-@Observable final class AttachmentLoader {
+@Observable final class AttachmentLoaderViewState {
     enum Failure { case unreadable, tooLarge }
 
     private(set) var loading = false

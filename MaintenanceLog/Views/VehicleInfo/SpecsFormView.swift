@@ -5,7 +5,7 @@ struct SpecsFormView: View {
     @FocusState private var focus: Spec.ID?
 
     var body: some View {
-        FormSheet("覚え書き", vehicleName: state.vehicleName, state) {
+        FormSheetView("覚え書き", vehicleName: state.vehicleName, state) {
             Section {
                 ForEach($state.draft) { $spec in
                     VStack(alignment: .leading) {

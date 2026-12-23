@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 左に名前の付いた文字の入力欄
-struct LabeledTextField: View {
+struct LabeledTextFieldView: View {
     let title: LocalizedStringKey
     @Binding var text: String
     let isRequired: Bool

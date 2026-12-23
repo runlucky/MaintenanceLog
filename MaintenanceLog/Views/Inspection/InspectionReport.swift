@@ -27,7 +27,7 @@ struct InspectionReport {
     }
 
     /// 1枚に入りきらない整備の概要は、続きを次のページに送る
-    private var pages: [ReportPage] {
+    private var pages: [ReportPageView] {
         var texts: [String] = []
         var rest = Substring(inspection.summary)
         repeat {
@@ -35,7 +35,7 @@ struct InspectionReport {
             texts.append(String(head))
             rest = rest[head.endIndex...].drop(while: \.isNewline)
         } while !rest.isEmpty
-        return texts.enumerated().map { ReportPage(inspection: inspection, columns: columns, summary: $1, number: $0 + 1, count: texts.count) }
+        return texts.enumerated().map { ReportPageView(inspection: inspection, columns: columns, summary: $1, number: $0 + 1, count: texts.count) }
     }
 
     /// 左右の2列に分けた項目の表
@@ -60,7 +60,7 @@ struct InspectionReport {
     }
 
     private func fits(_ text: Substring, onFirstPage: Bool) -> Bool {
-        let renderer = ImageRenderer(content: ReportPage(inspection: inspection, columns: columns, summary: String(text), number: onFirstPage ? 1 : 2, count: 2))
+        let renderer = ImageRenderer(content: ReportPageView(inspection: inspection, columns: columns, summary: String(text), number: onFirstPage ? 1 : 2, count: 2))
         renderer.proposedSize = ProposedViewSize(width: paper.width, height: nil)
         var height = CGFloat.infinity
         renderer.render { size, _ in height = size.height }
@@ -75,7 +75,7 @@ private struct ReportDevice: Identifiable {
     var id: InspectionItem.ID? { parts.first?.id }
 }
 
-private struct ReportPage: View {
+private struct ReportPageView: View {
     let inspection: Inspection
     let columns: [[ReportDevice]]
     let summary: String
@@ -92,9 +92,9 @@ private struct ReportPage: View {
                 Text(verbatim: "\(number)/\(count)")
             }
             if number == 1 {
-                ReportFields(inspection: inspection)
+                ReportFieldsView(inspection: inspection)
                 HStack(alignment: .top, spacing: 8) {
-                    ForEach(columns, id: \.first?.id) { ResultColumn(devices: $0, results: inspection.results) }
+                    ForEach(columns, id: \.first?.id) { ResultColumnView(devices: $0, results: inspection.results) }
                 }
                 Text(verbatim: """
                     レ 異状なし  × 交換  △ 修理  A 調整  T 締付  C 清掃  L 給油  該当なし 装置が付いていない  省略 次の※により省略
@@ -119,26 +119,26 @@ private struct ReportPage: View {
 }
 
 /// 点検日や実施者などの欄
-private struct ReportFields: View {
+private struct ReportFieldsView: View {
     let inspection: Inspection
 
     var body: some View {
         let serviced = !inspection.servicedItems.isEmpty
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
             GridRow {
-                ReportField(title: "点検の年月日", value: inspection.date.japanese)
-                ReportField(title: "点検時の総走行距離", value: "\((inspection.odometer ?? 0).formatted(.number.locale(.japan))) km")
+                ReportFieldView(title: "点検の年月日", value: inspection.date.japanese)
+                ReportFieldView(title: "点検時の総走行距離", value: "\((inspection.odometer ?? 0).formatted(.number.locale(.japan))) km")
             }
             GridRow {
-                ReportField(title: "車台番号", value: inspection.frameNumber)
-                ReportField(title: "車両番号", value: inspection.plateNumber)
+                ReportFieldView(title: "車台番号", value: inspection.frameNumber)
+                ReportFieldView(title: "車両番号", value: inspection.plateNumber)
             }
             GridRow {
-                ReportField(title: "点検を実施した者", value: inspection.inspector.reported)
-                ReportField(title: "整備を実施した者", value: serviced ? inspection.mechanic?.reported ?? "点検と同じ" : "整備なし")
+                ReportFieldView(title: "点検を実施した者", value: inspection.inspector.reported)
+                ReportFieldView(title: "整備を実施した者", value: serviced ? inspection.mechanic?.reported ?? "点検と同じ" : "整備なし")
             }
             GridRow {
-                ReportField(title: "整備を完了した年月日", value: inspection.serviceDate?.japanese ?? "整備なし")
+                ReportFieldView(title: "整備を完了した年月日", value: inspection.serviceDate?.japanese ?? "整備なし")
                     .gridCellColumns(2)
             }
         }
@@ -147,7 +147,7 @@ private struct ReportFields: View {
     }
 }
 
-private struct ReportField: View {
+private struct ReportFieldView: View {
     let title: String
     let value: String
 
@@ -170,7 +170,7 @@ private struct ReportField: View {
     }
 }
 
-private struct ResultColumn: View {
+private struct ResultColumnView: View {
     let devices: [ReportDevice]
     let results: [InspectionItem.ID: InspectionResult]
 
@@ -193,7 +193,7 @@ private struct ResultColumn: View {
                                 .frame(width: 88, alignment: .leading)
                         }
                         VStack(spacing: 0) {
-                            ForEach(part.items) { ResultRow(item: $0, result: results[$0.id]) }
+                            ForEach(part.items) { ResultRowView(item: $0, result: results[$0.id]) }
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -204,7 +204,7 @@ private struct ResultColumn: View {
     }
 }
 
-private struct ResultRow: View {
+private struct ResultRowView: View {
     let item: InspectionItem
     let result: InspectionResult?
 

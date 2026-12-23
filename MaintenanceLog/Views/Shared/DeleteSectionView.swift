@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 確かめてから記録を消し、画面を閉じるボタン
-struct DeleteSection: View {
+struct DeleteSectionView: View {
     var message: LocalizedStringKey? = nil
     let delete: () throws -> Void
     @State private var confirming = false

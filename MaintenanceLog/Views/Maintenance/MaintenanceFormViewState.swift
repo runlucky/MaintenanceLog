@@ -5,7 +5,7 @@ import Observation
     var draft: Maintenance {
         didSet { if oldValue.title != draft.title { fillInterval() } }
     }
-    let photoLoader = AttachmentLoader()
+    let photoLoader = AttachmentLoaderViewState()
 
     let isNew: Bool
     let today: Date

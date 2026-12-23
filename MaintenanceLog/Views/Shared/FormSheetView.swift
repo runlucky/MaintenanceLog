@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 入力画面の外枠
-struct FormSheet<ViewState: FormViewState, Content: View>: View {
+struct FormSheetView<ViewState: FormViewState, Content: View>: View {
     let title: LocalizedStringKey
     let vehicleName: String
     let state: ViewState

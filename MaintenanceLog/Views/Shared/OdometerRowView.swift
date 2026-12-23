@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 走行距離と、ほかの記録との食い違い
-struct OdometerRow: View {
+struct OdometerRowView: View {
     let odometer: Int
     let conflict: OdometerConflict?
 

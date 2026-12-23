@@ -11,13 +11,13 @@ struct InspectionItemView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                MethodText(item: state.item)
-                if !state.item.omissions.isEmpty { OmissionText(item: state.item, previous: state.previous, canOmit: state.canOmit) }
+                MethodTextView(item: state.item)
+                if !state.item.omissions.isEmpty { OmissionTextView(item: state.item, previous: state.previous, canOmit: state.canOmit) }
                 if 1 < state.group.count {
                     Button("この箇所の\(state.group.count)項目をすべて該当なしにする") { withAnimation { state.markGroupNotApplicable() } }
                         .font(.subheadline)
                 }
-                if textSize.isAccessibilitySize { ResultButtons(state: state) }
+                if textSize.isAccessibilitySize { ResultButtonsView(state: state) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
@@ -25,7 +25,7 @@ struct InspectionItemView: View {
         .id(state.item.id)
         .transition(.push(from: .trailing))
         .safeAreaBar(edge: .bottom) {
-            if !textSize.isAccessibilitySize { ResultButtons(state: state).padding() }
+            if !textSize.isAccessibilitySize { ResultButtonsView(state: state).padding() }
         }
         .navigationTitle("\(state.number) / \(state.count)")
         .navigationBarTitleDisplayMode(.inline)
@@ -38,28 +38,28 @@ struct InspectionItemView: View {
     }
 }
 
-private struct MethodText: View {
+private struct MethodTextView: View {
     let item: InspectionItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading) {
                 if item.heading != item.device {
-                    JapaneseText(item.device)
+                    JapaneseTextView(item.device)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-                JapaneseText(item.heading)
+                JapaneseTextView(item.heading)
                     .font(.headline)
-                JapaneseText(item.name)
+                JapaneseTextView(item.name)
                     .font(.title2.bold())
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             ForEach(item.methods, id: \.self) { method in
-                JapaneseText(method.text)
+                JapaneseTextView(method.text)
                 ForEach(method.details, id: \.self) { detail in
-                    Label { JapaneseText(detail) } icon: { Image(systemName: "circle.fill").font(.system(size: 5)) }
+                    Label { JapaneseTextView(detail) } icon: { Image(systemName: "circle.fill").font(.system(size: 5)) }
                 }
             }
             if item.isForGasFuel {
@@ -75,7 +75,7 @@ private struct MethodText: View {
     }
 }
 
-private struct OmissionText: View {
+private struct OmissionTextView: View {
     let item: InspectionItem
     let previous: InspectionItemViewState.Previous?
     let canOmit: Bool
@@ -89,7 +89,7 @@ private struct OmissionText: View {
             }
             if item.omissions.contains(.distance) {
                 Text("前回の点検からの走行距離が、1年あたり1,500 km以下のとき。前回この項目を点検しなかったとき(省略したときも)は、省略できません。")
-                if let previous { PreviousText(previous: previous) } else { Text("前回の記録はありません。").foregroundStyle(.secondary) }
+                if let previous { PreviousTextView(previous: previous) } else { Text("前回の記録はありません。").foregroundStyle(.secondary) }
             }
             if !canOmit {
                 Label("前回省略したので、今回は省略できません", systemImage: "exclamationmark.circle")
@@ -102,7 +102,7 @@ private struct OmissionText: View {
     }
 }
 
-private struct PreviousText: View {
+private struct PreviousTextView: View {
     let previous: InspectionItemViewState.Previous
 
     var body: some View {
@@ -115,20 +115,20 @@ private struct PreviousText: View {
     }
 }
 
-private struct ResultButtons: View {
+private struct ResultButtonsView: View {
     @Bindable var state: InspectionItemViewState
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 8) {
-            ResultButton(title: InspectionResult.good.title, symbol: InspectionResult.good.symbol, isOn: $state[.good])
+            ResultButtonView(title: InspectionResult.good.title, symbol: InspectionResult.good.symbol, isOn: $state[.good])
                 .controlSize(.large)
             LazyVGrid(columns: Array(repeating: GridItem(), count: textSize.isAccessibilitySize ? 1 : 3)) {
                 ForEach(ServiceAction.allCases, id: \.self) { action in
-                    ResultButton(title: String(localized: action.title), symbol: action.symbol, isOn: $state[action])
+                    ResultButtonView(title: String(localized: action.title), symbol: action.symbol, isOn: $state[action])
                 }
-                ResultButton(title: InspectionResult.notApplicable.title, isOn: $state[.notApplicable])
-                ResultButton(title: InspectionResult.omitted.title, isOn: $state[.omitted])
+                ResultButtonView(title: InspectionResult.notApplicable.title, isOn: $state[.notApplicable])
+                ResultButtonView(title: InspectionResult.omitted.title, isOn: $state[.omitted])
                     .disabled(!state.canOmit)
                 Button { withAnimation { state.goForward() } } label: {
                     Text("次へ \(Image(systemName: "chevron.forward"))").frame(maxWidth: .infinity)
@@ -139,7 +139,7 @@ private struct ResultButtons: View {
 }
 
 /// 選んでいるあいだ、塗りつぶされるボタン
-private struct ResultButton: View {
+private struct ResultButtonView: View {
     let title: String
     var symbol = ""
     @Binding var isOn: Bool

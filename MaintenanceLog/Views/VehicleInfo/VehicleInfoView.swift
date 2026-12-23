@@ -13,10 +13,10 @@ struct VehicleInfoView: View {
     var body: some View {
         List {
             if let vehicle = state.vehicle {
-                HeaderSection(vehicle: vehicle, data: state.data)
-                ServicesSection(services: state.services, odometer: state.odometer, vehicle: vehicle)
-                SpecsSection(specs: state.specs, edit: state.editSpecs)
-                VehicleSection(vehicle: vehicle, contents: state.contents, edit: state.editVehicle) { try delete(vehicle.id) }
+                HeaderSectionView(vehicle: vehicle, data: state.data)
+                ServicesSectionView(services: state.services, odometer: state.odometer, vehicle: vehicle)
+                SpecsSectionView(specs: state.specs, edit: state.editSpecs)
+                VehicleSectionView(vehicle: vehicle, contents: state.contents, edit: state.editVehicle) { try delete(vehicle.id) }
             }
         }
         .onChange(of: scenePhase) { state.updateToday() }
@@ -27,14 +27,14 @@ struct VehicleInfoView: View {
     }
 }
 
-private struct HeaderSection: View {
+private struct HeaderSectionView: View {
     let vehicle: Vehicle
     let data: (Attachment) -> Data?
 
     var body: some View {
         Section {
             if let photo = vehicle.photo {
-                AttachmentImage(photo, data: data)
+                AttachmentImageView(photo, data: data)
                     .frame(height: 220)
                     .listRowInsets(EdgeInsets())
                     .accessibilityHidden(true)
@@ -45,7 +45,7 @@ private struct HeaderSection: View {
     }
 }
 
-private struct ServicesSection: View {
+private struct ServicesSectionView: View {
     let services: [VehicleInfoViewState.Service]
     let odometer: Int?
     let vehicle: Vehicle
@@ -53,7 +53,7 @@ private struct ServicesSection: View {
     var body: some View {
         Section {
             ForEach(services) { service in
-                NavigationLink(value: HomeViewState.Route.record(service.id, of: vehicle.id)) { ServiceRow(service: service) }
+                NavigationLink(value: HomeViewState.Route.record(service.id, of: vehicle.id)) { ServiceRowView(service: service) }
             }
         } header: {
             Text("次回の時期")
@@ -71,7 +71,7 @@ private struct ServicesSection: View {
     }
 }
 
-private struct ServiceRow: View {
+private struct ServiceRowView: View {
     let service: VehicleInfoViewState.Service
 
     var body: some View {
@@ -80,7 +80,7 @@ private struct ServiceRow: View {
             case .inspection(let kind): Text(kind.title)
             case .maintenance(let title): Text(title)
             }
-            WrappingRow {
+            WrappingRowView {
                 if let date = service.next.date { Text(date, format: .dateTime.year().month().day()) }
                 if let odometer = service.next.odometer { Text("\(odometer) km") }
             }
@@ -96,21 +96,21 @@ private struct ServiceRow: View {
     }
 }
 
-private struct SpecsSection: View {
+private struct SpecsSectionView: View {
     let specs: [Spec]
     let edit: () -> Void
 
     var body: some View {
         Section("覚え書き") {
             ForEach(specs) { spec in
-                LabeledContent(spec.name) { ValueText(spec.value) }
+                LabeledContent(spec.name) { ValueTextView(spec.value) }
             }
             Button("覚え書きを編集", systemImage: "pencil", action: edit)
         }
     }
 }
 
-private struct ValueText: View {
+private struct ValueTextView: View {
     let value: String
 
     init(_ value: String) { self.value = value }
@@ -120,7 +120,7 @@ private struct ValueText: View {
     }
 }
 
-private struct VehicleSection: View {
+private struct VehicleSectionView: View {
     let vehicle: Vehicle
     let contents: VehicleInfoViewState.Contents
     let edit: () -> Void
@@ -132,8 +132,8 @@ private struct VehicleSection: View {
         Section("乗り物の設定") {
             LabeledContent("種類") { Text(vehicle.kind.title) }
             if vehicle.kind.recordKinds.contains(.inspection) {
-                LabeledContent("車台番号") { ValueText(vehicle.frameNumber) }
-                LabeledContent("ナンバー") { ValueText(vehicle.plateNumber) }
+                LabeledContent("車台番号") { ValueTextView(vehicle.frameNumber) }
+                LabeledContent("ナンバー") { ValueTextView(vehicle.plateNumber) }
             }
             Button("乗り物を編集", systemImage: "pencil", action: edit)
             Button("乗り物を削除", systemImage: "trash", role: .destructive) { confirming = true }

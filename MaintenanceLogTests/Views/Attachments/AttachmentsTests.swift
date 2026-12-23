@@ -46,7 +46,7 @@ import UniformTypeIdentifiers
     }
 
     @Test func 選んだ写真を添付にする() async throws {
-        let loader = AttachmentLoader()
+        let loader = AttachmentLoaderViewState()
         let data = try photo(width: 40, height: 30)
         let photo = try #require(await loader.photo(fileName: "写真1.heic") { data })
         #expect(photo.fileName == "写真1.heic")
@@ -55,7 +55,7 @@ import UniformTypeIdentifiers
     }
 
     @Test func 読めない写真とPDFは足さずに知らせる() async {
-        let loader = AttachmentLoader()
+        let loader = AttachmentLoaderViewState()
         #expect(await loader.photo(fileName: "写真1.heic") { Data([1, 2, 3]) } == nil)
         #expect(loader.failure == .unreadable)
         loader.failure = nil

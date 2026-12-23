@@ -2,7 +2,7 @@ import QuickLook
 import SwiftUI
 
 /// 横に並べた添付。タップするとプレビューで開く
-struct AttachmentStrip: View {
+struct AttachmentStripView: View {
     let attachments: [Attachment]
     let data: (Attachment) -> Data?
     let remove: ((Attachment) -> Void)?
@@ -19,7 +19,7 @@ struct AttachmentStrip: View {
             LazyHStack(spacing: 12) {
                 ForEach(attachments) { attachment in
                     Button { preview.open(attachment.id, among: attachments, data: data) } label: {
-                        AttachmentThumbnail(attachment: attachment, data: data)
+                        AttachmentThumbnailView(attachment: attachment, data: data)
                     }
                     .accessibilityLabel(attachment.fileName)
                     .overlay(alignment: .topTrailing) {
@@ -43,7 +43,7 @@ struct AttachmentStrip: View {
     }
 }
 
-private struct AttachmentThumbnail: View {
+private struct AttachmentThumbnailView: View {
     let attachment: Attachment
     let data: (Attachment) -> Data?
 
@@ -51,7 +51,7 @@ private struct AttachmentThumbnail: View {
         Group {
             switch attachment.kind {
             case .photo:
-                AttachmentImage(attachment, data: data)
+                AttachmentImageView(attachment, data: data)
             case .pdf:
                 VStack {
                     Image(systemName: "text.document").font(.title)

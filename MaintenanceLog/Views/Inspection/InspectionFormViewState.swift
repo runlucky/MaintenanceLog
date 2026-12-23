@@ -7,7 +7,7 @@ import Observation
 
     var path: [Route] = []
     var failed = false
-    let attachmentLoader = AttachmentLoader()
+    let attachmentLoader = AttachmentLoaderViewState()
 
     /// 完了した点検を開いている
     let isCompleted: Bool

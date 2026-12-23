@@ -9,28 +9,28 @@ struct InspectionDetailView: View {
         if let inspection = state.inspection {
             List {
                 if inspection.isCompleted {
-                    ReportSection(inspection: inspection, open: state.report.open)
+                    ReportSectionView(inspection: inspection, open: state.report.open)
                 } else {
-                    ProgressSection(inspection: inspection, resume: state.edit)
+                    ProgressSectionView(inspection: inspection, resume: state.edit)
                 }
-                InspectionSummarySection(inspection: inspection, conflict: state.conflict)
-                ServiceSection(inspection: inspection)
+                InspectionSummarySectionView(inspection: inspection, conflict: state.conflict)
+                ServiceSectionView(inspection: inspection)
                 if inspection.amount != nil || !inspection.attachments.isEmpty {
                     Section("金額と添付") {
                         if let amount = inspection.amount {
                             LabeledContent("金額") { Text(amount, format: .currency(code: "JPY")) }
                         }
-                        if !inspection.attachments.isEmpty { AttachmentStrip(inspection.attachments, data: state.data) }
+                        if !inspection.attachments.isEmpty { AttachmentStripView(inspection.attachments, data: state.data) }
                     }
                 }
                 ForEach(state.devices) { device in
                     Section {
-                        ForEach(device.items) { InspectionItemRow(item: $0, result: inspection.results[$0.id]) }
+                        ForEach(device.items) { InspectionItemRowView(item: $0, result: inspection.results[$0.id]) }
                     } header: {
-                        JapaneseText(device.name)
+                        JapaneseTextView(device.name)
                     }
                 }
-                DeleteSection(message: inspection.isCompleted ? "法定点検の記録簿は、記載した日から2年間の保存が必要です。" : nil, delete: state.delete)
+                DeleteSectionView(message: inspection.isCompleted ? "法定点検の記録簿は、記載した日から2年間の保存が必要です。" : nil, delete: state.delete)
             }
             .navigationTitle(Text(inspection.kind.title))
             .toolbar { if inspection.isCompleted { Button("編集", action: state.edit) } }
@@ -42,7 +42,7 @@ struct InspectionDetailView: View {
     }
 }
 
-private struct ReportSection: View {
+private struct ReportSectionView: View {
     let inspection: Inspection
     let open: (Data?, String) -> Void
 
@@ -59,7 +59,7 @@ private struct ReportSection: View {
     }
 }
 
-private struct ProgressSection: View {
+private struct ProgressSectionView: View {
     let inspection: Inspection
     let resume: () -> Void
 
@@ -72,22 +72,22 @@ private struct ProgressSection: View {
     }
 }
 
-private struct InspectionSummarySection: View {
+private struct InspectionSummarySectionView: View {
     let inspection: Inspection
     let conflict: OdometerConflict?
 
     var body: some View {
         Section("点検") {
             LabeledContent("点検日") { Text(inspection.date, format: .dateTime.year().month().day()) }
-            if let odometer = inspection.odometer { OdometerRow(odometer: odometer, conflict: conflict) }
+            if let odometer = inspection.odometer { OdometerRowView(odometer: odometer, conflict: conflict) }
             LabeledContent("車台番号") { Text(inspection.frameNumber) }
             LabeledContent("ナンバー") { Text(inspection.plateNumber) }
-            PerformerRow(title: "点検した人", performer: inspection.inspector)
+            PerformerRowView(title: "点検した人", performer: inspection.inspector)
         }
     }
 }
 
-private struct ServiceSection: View {
+private struct ServiceSectionView: View {
     let inspection: Inspection
 
     var body: some View {
@@ -99,13 +99,13 @@ private struct ServiceSection: View {
                 if let date = inspection.serviceDate {
                     LabeledContent("整備を完了した日") { Text(date, format: .dateTime.year().month().day()) }
                 }
-                PerformerRow(title: "整備した人", performer: inspection.mechanic ?? inspection.inspector)
+                PerformerRowView(title: "整備した人", performer: inspection.mechanic ?? inspection.inspector)
             }
         }
     }
 }
 
-private struct PerformerRow: View {
+private struct PerformerRowView: View {
     let title: LocalizedStringKey
     let performer: Performer
 

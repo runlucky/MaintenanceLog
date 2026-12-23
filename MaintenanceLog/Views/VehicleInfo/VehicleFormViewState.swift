@@ -12,7 +12,7 @@ import Observation
     }
 
     var draft: Draft
-    let photoLoader = AttachmentLoader()
+    let photoLoader = AttachmentLoaderViewState()
 
     private let editing: Vehicle?
     private let original: Draft

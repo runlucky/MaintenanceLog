@@ -5,12 +5,12 @@ struct RefuelingFormView: View {
     @FocusState private var editingOdometer: Bool
 
     var body: some View {
-        FormSheet(state.isNew ? "給油を記録" : "給油を編集", vehicleName: state.vehicleName, state) {
+        FormSheetView(state.isNew ? "給油を記録" : "給油を編集", vehicleName: state.vehicleName, state) {
             Section {
-                NumberField("走行距離", value: $state.draft.odometer, unit: "km", isRequired: true)
+                NumberFieldView("走行距離", value: $state.draft.odometer, unit: "km", isRequired: true)
                     .keyboardType(.numberPad)
                     .focused($editingOdometer)
-                NumberField("給油量", value: $state.draft.liters, unit: "L", isRequired: true)
+                NumberFieldView("給油量", value: $state.draft.liters, unit: "L", isRequired: true)
                     .keyboardType(.decimalPad)
             } footer: {
                 if let result = state.result {
@@ -24,18 +24,18 @@ struct RefuelingFormView: View {
                     Text("選ばない").tag(FuelType?.none)
                     ForEach(FuelType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
                 }
-                NumberField("金額", value: $state.draft.amount, unit: "円")
+                NumberFieldView("金額", value: $state.draft.amount, unit: "円")
                     .keyboardType(.numberPad)
             }
 
-            StationSection(name: $state.draft.station, coordinate: $state.draft.coordinate, stations: state.stations, search: state.search)
+            StationSectionView(name: $state.draft.station, coordinate: $state.draft.coordinate, stations: state.stations, search: state.search)
         }
         .task(id: state.id) { if state.isNew { editingOdometer = true } }
         .task(id: state.id) { await state.findStations() }
     }
 }
 
-private struct StationSection: View {
+private struct StationSectionView: View {
     @Binding var name: String
     @Binding var coordinate: Coordinate?
     let stations: [Station]

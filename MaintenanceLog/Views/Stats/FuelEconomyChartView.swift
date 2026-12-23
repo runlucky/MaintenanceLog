@@ -2,7 +2,7 @@ import Charts
 import SwiftUI
 
 /// 給油ごとの燃費を点で、過去1年の移動平均か移動中央値を線で出すグラフ。1年分を表示し、横に動かすと前の年が見える
-struct FuelEconomyChart: View {
+struct FuelEconomyChartView: View {
     let points: [FuelEconomy.Point]
     let line: [FuelEconomy.TrendPoint]
     let trend: FuelEconomy.Trend
@@ -11,7 +11,7 @@ struct FuelEconomyChart: View {
     var body: some View {
         let selected = selectedDate.flatMap { date in points.min { abs($0.date.distance(to: date)) < abs($1.date.distance(to: date)) } }
         VStack(alignment: .leading, spacing: 16) {
-            FuelEconomySummary(selected: selected, latest: line.last, trend: trend)
+            FuelEconomySummaryView(selected: selected, latest: line.last, trend: trend)
             Chart {
                 ForEach(points) { point in
                     PointMark(x: .value("日付", point.date), y: .value("燃費", point.kilometersPerLiter))
@@ -85,7 +85,7 @@ struct FuelEconomyChart: View {
 }
 
 /// グラフの上に出す数字。点を選んでいるあいだは、その給油の値に変わる
-private struct FuelEconomySummary: View {
+private struct FuelEconomySummaryView: View {
     let selected: FuelEconomy.Point?
     let latest: FuelEconomy.TrendPoint?
     let trend: FuelEconomy.Trend

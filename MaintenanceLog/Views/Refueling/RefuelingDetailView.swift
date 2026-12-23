@@ -14,7 +14,7 @@ struct RefuelingDetailView: View {
                         LabeledContent("燃費") { Text("\(kilometersPerLiter, format: .number.precision(.fractionLength(1))) km/L") }
                     }
                     LabeledContent("給油量") { Text("\(refueling.liters, format: .number) L") }
-                    OdometerRow(odometer: refueling.odometer, conflict: state.conflict)
+                    OdometerRowView(odometer: refueling.odometer, conflict: state.conflict)
                 }
                 Section {
                     LabeledContent("日時") { Text(refueling.date, format: .dateTime) }
@@ -25,8 +25,8 @@ struct RefuelingDetailView: View {
                         LabeledContent("金額") { Text(amount, format: .currency(code: "JPY")) }
                     }
                 }
-                StationSection(name: refueling.station, coordinate: refueling.coordinate)
-                DeleteSection(delete: state.delete)
+                StationSectionView(name: refueling.station, coordinate: refueling.coordinate)
+                DeleteSectionView(delete: state.delete)
             }
             .navigationTitle("給油")
             .toolbar { Button("編集", action: state.edit) }
@@ -37,7 +37,7 @@ struct RefuelingDetailView: View {
     }
 }
 
-private struct StationSection: View {
+private struct StationSectionView: View {
     let name: String
     let coordinate: Coordinate?
 

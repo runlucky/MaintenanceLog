@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 枠いっぱいに出す写真。枠の大きさに合わせて縮めて読み込む
-struct AttachmentImage: View {
+struct AttachmentImageView: View {
     let attachment: Attachment
     let data: (Attachment) -> Data?
     @State private var state = AttachmentImageViewState()

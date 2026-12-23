@@ -17,19 +17,19 @@ struct StatsView: View {
                             ForEach(FuelEconomy.Trend.allCases, id: \.self) { Text($0.title) }
                         }
                         .pickerStyle(.segmented)
-                        FuelEconomyChart(points: chart.points, line: chart.line, trend: state.trend)
+                        FuelEconomyChartView(points: chart.points, line: chart.line, trend: state.trend)
                     }
                 }
                 .listRowSeparator(.hidden)
             }
-            CostSection(costs: state.costs, year: $state.year)
+            CostSectionView(costs: state.costs, year: $state.year)
         }
         .navigationTitle("グラフ・集計")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
-private struct CostSection: View {
+private struct CostSectionView: View {
     let costs: StatsViewState.Costs
     @Binding var year: Int
 

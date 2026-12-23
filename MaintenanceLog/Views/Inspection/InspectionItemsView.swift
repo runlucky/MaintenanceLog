@@ -10,11 +10,11 @@ struct InspectionItemsView: View {
             Section {
                 ForEach(device.items) { item in
                     NavigationLink(value: InspectionFormViewState.Route.item(item.id)) {
-                        InspectionItemRow(item: item, result: inspection.results[item.id])
+                        InspectionItemRowView(item: item, result: inspection.results[item.id])
                     }
                 }
             } header: {
-                JapaneseText(device.name)
+                JapaneseTextView(device.name)
             }
         }
         .navigationTitle("点検項目")
@@ -24,7 +24,7 @@ struct InspectionItemsView: View {
 }
 
 /// 箇所、項目名、結果の1行
-struct InspectionItemRow: View {
+struct InspectionItemRowView: View {
     let item: InspectionItem
     let result: InspectionResult?
 
@@ -43,10 +43,10 @@ struct InspectionItemRow: View {
             }
         } label: {
             VStack(alignment: .leading) {
-                JapaneseText(item.heading)
+                JapaneseTextView(item.heading)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                JapaneseText(item.name)
+                JapaneseTextView(item.name)
             }
         }
     }

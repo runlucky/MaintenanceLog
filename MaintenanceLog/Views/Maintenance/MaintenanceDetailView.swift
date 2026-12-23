@@ -11,7 +11,7 @@ struct MaintenanceDetailView: View {
                 Section {
                     LabeledContent("日時") { Text(maintenance.date, format: .dateTime) }
                     if let odometer = maintenance.odometer {
-                        OdometerRow(odometer: odometer, conflict: state.conflict)
+                        OdometerRowView(odometer: odometer, conflict: state.conflict)
                     }
                     if let amount = maintenance.amount {
                         LabeledContent("金額") { Text(amount, format: .currency(code: "JPY")) }
@@ -21,7 +21,7 @@ struct MaintenanceDetailView: View {
                     Section("メモ") { Text(maintenance.memo).textSelection(.enabled) }
                 }
                 if !maintenance.photos.isEmpty {
-                    Section("写真") { AttachmentStrip(maintenance.photos, data: state.data) }
+                    Section("写真") { AttachmentStripView(maintenance.photos, data: state.data) }
                 }
                 if maintenance.interval != ServiceInterval() {
                     Section("次回の目安") {
@@ -33,7 +33,7 @@ struct MaintenanceDetailView: View {
                         }
                     }
                 }
-                DeleteSection(delete: state.delete)
+                DeleteSectionView(delete: state.delete)
             }
             .navigationTitle(maintenance.title)
             .toolbar { Button("編集", action: state.edit) }

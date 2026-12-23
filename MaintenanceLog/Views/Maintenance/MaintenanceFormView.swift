@@ -5,7 +5,7 @@ struct MaintenanceFormView: View {
     @FocusState private var editingTitle: Bool
 
     var body: some View {
-        FormSheet(state.isNew ? "整備を記録" : "整備を編集", vehicleName: state.vehicleName, state) {
+        FormSheetView(state.isNew ? "整備を記録" : "整備を編集", vehicleName: state.vehicleName, state) {
             Section {
                 TextField("タイトル", text: $state.draft.title, prompt: Text("オイル交換、自動車税など"))
                     .focused($editingTitle)
@@ -24,8 +24,8 @@ struct MaintenanceFormView: View {
 
             Section {
                 DatePicker("日時", selection: $state.draft.date, in: ...state.today)
-                NumberField("走行距離", value: $state.draft.odometer, unit: "km", isRequired: state.needsOdometer)
-                NumberField("金額", value: $state.draft.amount, unit: "円")
+                NumberFieldView("走行距離", value: $state.draft.odometer, unit: "km", isRequired: state.needsOdometer)
+                NumberFieldView("金額", value: $state.draft.amount, unit: "円")
             }
             .keyboardType(.numberPad)
 
@@ -35,11 +35,11 @@ struct MaintenanceFormView: View {
                     .lineLimit(3...)
             }
 
-            AttachmentsFormSection(title: "写真", attachments: $state.draft.photos, loader: state.photoLoader, data: state.data)
+            AttachmentsFormSectionView(title: "写真", attachments: $state.draft.photos, loader: state.photoLoader, data: state.data)
 
             Section {
-                NumberField("距離", value: $state.draft.interval.distance, unit: "km")
-                NumberField("期間", value: $state.draft.interval.months, unit: "か月")
+                NumberFieldView("距離", value: $state.draft.interval.distance, unit: "km")
+                NumberFieldView("期間", value: $state.draft.interval.months, unit: "か月")
             } header: {
                 Text("次回の目安")
             } footer: {

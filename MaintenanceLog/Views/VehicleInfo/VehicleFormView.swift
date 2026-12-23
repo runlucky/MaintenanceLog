@@ -6,9 +6,9 @@ struct VehicleFormView: View {
     @Environment(\.isPresented) private var isPresented
 
     var body: some View {
-        FormSheet(state.isNew ? "乗り物を登録" : "乗り物を編集", vehicleName: "", state) {
+        FormSheetView(state.isNew ? "乗り物を登録" : "乗り物を編集", vehicleName: "", state) {
             Section {
-                LabeledTextField("名前", text: $state.draft.name, isRequired: true)
+                LabeledTextFieldView("名前", text: $state.draft.name, isRequired: true)
                 Picker("種類", selection: $state.draft.kind) {
                     if state.draft.kind == nil { Text("選んでください").tag(VehicleKind?.none) }
                     ForEach(VehicleKind.allCases, id: \.self) { Label($0.title, systemImage: $0.systemImage).tag(Optional($0)) }
@@ -19,13 +19,13 @@ struct VehicleFormView: View {
                 }
             }
 
-            PhotoSection(photo: $state.draft.photo, loader: state.photoLoader, data: state.data)
+            PhotoSectionView(photo: $state.draft.photo, loader: state.photoLoader, data: state.data)
 
             if state.draft.kind?.recordKinds.contains(.inspection) == true {
                 Section {
-                    LabeledTextField("車台番号", text: $state.draft.frameNumber)
+                    LabeledTextFieldView("車台番号", text: $state.draft.frameNumber)
                         .textInputAutocapitalization(.characters)
-                    LabeledTextField("ナンバー", text: $state.draft.plateNumber)
+                    LabeledTextFieldView("ナンバー", text: $state.draft.plateNumber)
                 } header: {
                     Text("車台番号とナンバー")
                 } footer: {
@@ -37,16 +37,16 @@ struct VehicleFormView: View {
     }
 }
 
-private struct PhotoSection: View {
+private struct PhotoSectionView: View {
     @Binding var photo: Attachment?
-    @Bindable var loader: AttachmentLoader
+    @Bindable var loader: AttachmentLoaderViewState
     let data: (Attachment) -> Data?
     @State private var picked: PhotosPickerItem? = nil
 
     var body: some View {
         Section("写真") {
             if let photo {
-                AttachmentImage(photo, data: data)
+                AttachmentImageView(photo, data: data)
                     .frame(maxWidth: .infinity)
                     .frame(height: 200)
                     .listRowInsets(EdgeInsets())
