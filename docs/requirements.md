@@ -276,6 +276,7 @@ SwiftUIとSwiftDataで作る。
 
 - 「値としてだけ使う」とは、プロパティを読んで表示することと、入力画面でViewStateが持つコピーを`Binding`で書き換えること。Modelの関数はViewから呼ばず、ViewStateに任せる。同じ値をViewStateに並べ直すことはしない。中継するだけのプロパティが増えるため。
 - フォルダは、ViewとViewStateを`Views`に、それ以外を`Models`に分ける。`Views`の中は画面ごとに分ける。
+- 型の名前は、Viewなら`View`、ViewStateなら`ViewState`で終わらせる。`private`のものも同じ。
 - シンプルなViewには、ViewStateを作らない。
 - 子画面のViewStateは、親のViewStateが作って渡す。Viewが`RecordStore`などを知らずに済む。
 - 写真の部品はいろいろな画面に置くので、例外として、読み込み(`AttachmentImageViewState`)とプレビュー(`PreviewViewState`)のViewStateを自分で作る。
