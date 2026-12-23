@@ -270,13 +270,14 @@ SwiftUIとSwiftDataで作る。
 
 | 層 | 役割 | アクセスできる相手 |
 |---|---|---|
-| View | 表示と、操作の受け取り。ビジネスロジックは持たない | View、ViewState。Modelのstructとenumは、表示のために読んでよい |
+| View | 表示と、操作の受け取り。ビジネスロジックは持たない | View、ViewState。Modelのstructとenumは、値としてだけ使ってよい |
 | ViewState(`@Observable`を付けたclass) | 画面の状態。簡単なロジックは持ってよい | ViewState、Model |
 | Model | 計算、データの読み書き、現在地の取得、スタンドの検索 | Model |
 
+- 「値としてだけ使う」とは、プロパティを読んで表示することと、入力画面でViewStateが持つコピーを`Binding`で書き換えること。Modelの関数はViewから呼ばず、ViewStateに任せる。同じ値をViewStateに並べ直すことはしない。中継するだけのプロパティが増えるため。
 - シンプルなViewには、ViewStateを作らない。
-- 子画面のViewStateは、親のViewStateが作って渡す。ViewがModelを知らずに済む。
-- 写真の部品はいろいろな画面に置くので、例外として、縮小(`PhotoShrinker`)とプレビュー(`PreviewViewState`)を自分で使う。
+- 子画面のViewStateは、親のViewStateが作って渡す。Viewが`RecordStore`などを知らずに済む。
+- 写真の部品はいろいろな画面に置くので、例外として、読み込み(`AttachmentImageViewState`)とプレビュー(`PreviewViewState`)のViewStateを自分で作る。
 - 燃費や維持費の計算は、値を受け取って結果を返すだけの型にする。
 - 記録の種類はenumで表す。種類を増やしたときの対応漏れを、コンパイルエラーで見つけられる。
 
