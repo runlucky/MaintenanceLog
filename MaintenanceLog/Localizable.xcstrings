@@ -30,9 +30,6 @@
     "%@ km/L" : {
       "shouldTranslate" : false
     },
-    "%@ L" : {
-      "shouldTranslate" : false
-    },
     "%@ m" : {
       "shouldTranslate" : false
     },
@@ -122,16 +119,6 @@
         }
       },
       "shouldTranslate" : false
-    },
-    "%lldか月" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld mo."
-          }
-        }
-      }
     },
     "1年あたり約%@ km" : {
       "localizations" : {
@@ -789,18 +776,12 @@
         }
       }
     },
-    "前回から%lld km、燃費は%@ km/L" : {
+    "前回から%lld km" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld km since last time, %2$@ km/L"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "前回から%1$lld km、燃費は%2$@ km/L"
+            "value" : "%lld km since last fill-up"
           }
         }
       }
@@ -881,6 +862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "地図の場所を消しますか?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the location from the map?"
           }
         }
       }
@@ -995,6 +986,26 @@
         }
       }
     },
+    "必須の項目が空か、正しくない値があります。直すまでは、前の内容が残ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A required field is empty or a value isn't valid. The previous details are kept until you fix it."
+          }
+        }
+      }
+    },
+    "必須の項目が空か、正しくない値があるので、保存できません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can't be saved because a required field is empty or a value isn't valid."
+          }
+        }
+      }
+    },
     "整備" : {
       "localizations" : {
         "en" : {
@@ -1061,16 +1072,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Service completed on"
-          }
-        }
-      }
-    },
-    "整備を編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Maintenance"
           }
         }
       }
@@ -1564,16 +1565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where you refueled"
-          }
-        }
-      }
-    },
-    "給油を編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Refueling"
           }
         }
       }

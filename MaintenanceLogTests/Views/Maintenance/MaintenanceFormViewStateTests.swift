@@ -17,12 +17,12 @@ import Testing
 
     @Test func タイトルがあれば保存できる() throws {
         let state = MaintenanceFormViewState(dependencies, of: bike.id)
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.title = " \n"
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.title = " 自動車税 "
-        #expect(state.canSave)
-        try state.save()
+        #expect(state.autosave.value != nil)
+        state.autosave.save()
 
         let saved = try #require(dependencies.store.maintenances(of: bike.id).first)
         #expect(saved == Maintenance(id: saved.id, date: day(0), title: "自動車税"))
@@ -32,13 +32,13 @@ import Testing
         let state = MaintenanceFormViewState(dependencies, of: bike.id)
         state.draft.title = "オイル交換"
         state.draft.interval.months = 6
-        #expect(state.canSave)
+        #expect(state.autosave.value != nil)
         #expect(!state.needsOdometer)
         state.draft.interval.distance = 3_000
         #expect(state.needsOdometer)
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.odometer = 12_000
-        #expect(state.canSave)
+        #expect(state.autosave.value != nil)
     }
 
     @Test func 過去のタイトルを最近使った順に重複なしで出す() throws {
@@ -93,38 +93,38 @@ import Testing
         let state = MaintenanceFormViewState(dependencies, of: bike.id)
         state.draft.title = "オイル交換"
         state.draft.amount = -1
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.amount = 0
-        #expect(state.canSave)
+        #expect(state.autosave.value != nil)
         state.draft.interval.months = 0
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.interval = ServiceInterval(distance: 0)
         state.draft.odometer = 1_000
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.interval = ServiceInterval(distance: 3_000)
-        #expect(state.canSave)
+        #expect(state.autosave.value != nil)
         state.draft.odometer = -1
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.odometer = .max
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
     }
 
     @Test func 変えたかどうかが分かる() {
         let state = MaintenanceFormViewState(dependencies, of: bike.id)
-        #expect(!state.isEdited)
+        #expect(!state.autosave.isEdited)
         state.draft.memo = "10W-30"
-        #expect(state.isEdited)
+        #expect(state.autosave.isEdited)
         state.draft.memo = ""
-        #expect(!state.isEdited)
+        #expect(!state.autosave.isEdited)
     }
 
     @Test func 編集すると同じ記録を書き換える() throws {
         let oil = Maintenance(date: day(-10), title: "オイル交換", odometer: 1_000, memo: "10W-30", amount: 3_000, interval: ServiceInterval(months: 6))
         try save(oil)
-        let state = MaintenanceFormViewState(dependencies, editing: oil, of: bike.id)
+        let state = MaintenanceFormViewState(dependencies, editing: oil.id, of: bike.id)
         #expect(state.conflict == nil)
         state.draft.amount = 3_400
-        try state.save()
+        state.autosave.save()
 
         var expected = oil
         expected.amount = 3_400
@@ -135,7 +135,7 @@ import Testing
         let tire = Maintenance(date: day(-10), title: "タイヤ交換", interval: ServiceInterval(months: 24))
         try save(Maintenance(date: day(-20), title: "オイル交換", interval: ServiceInterval(months: 6)))
         try save(tire)
-        let state = MaintenanceFormViewState(dependencies, editing: tire, of: bike.id)
+        let state = MaintenanceFormViewState(dependencies, editing: tire.id, of: bike.id)
         state.draft.title = "オイル交換"
         #expect(state.draft.interval.months == 24)
     }

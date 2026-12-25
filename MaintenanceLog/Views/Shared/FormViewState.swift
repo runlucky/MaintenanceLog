@@ -1,8 +1,7 @@
 import Foundation
 import Observation
 
-/// 「キャンセル」か「保存」で終える入力画面の状態。
-/// 入力画面では`@Bindable`で受ける。`@State`で持つと、シートが閉じきる前に次の入力を開いたときに、前の記録を上書きする
+/// 「キャンセル」か「保存」で終える入力画面の状態
 protocol FormViewState: AnyObject, Observable, Identifiable {
     var isEdited: Bool { get }
     var canSave: Bool { get }

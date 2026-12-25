@@ -6,7 +6,7 @@ struct VehicleFormView: View {
     @Environment(\.isPresented) private var isPresented
 
     var body: some View {
-        FormSheetView(state.isNew ? "乗り物を登録" : "乗り物を編集", vehicleName: "", state) {
+        FormSheetView(state.isNew ? "乗り物を登録" : "乗り物を編集", vehicleName: "", SaveOrCancel(state: state)) {
             Section {
                 LabeledTextFieldView("名前", text: $state.draft.name, isRequired: true)
                 Picker("種類", selection: $state.draft.kind) {

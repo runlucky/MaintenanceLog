@@ -7,9 +7,15 @@ struct OdometerRowView: View {
 
     var body: some View {
         LabeledContent("走行距離") { Text("\(odometer) km") }
-        if let conflict {
-            Label { Text(conflict.message) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
-                .font(.subheadline)
-        }
+        if let conflict { OdometerConflictView(conflict: conflict) }
+    }
+}
+
+struct OdometerConflictView: View {
+    let conflict: OdometerConflict
+
+    var body: some View {
+        Label { Text(conflict.message) } icon: { Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange) }
+            .font(.subheadline)
     }
 }

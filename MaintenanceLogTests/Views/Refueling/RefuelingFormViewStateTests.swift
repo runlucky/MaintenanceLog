@@ -16,7 +16,7 @@ import Testing
     private func save(_ state: RefuelingFormViewState, in dependencies: Dependencies) throws -> Refueling? {
         state.draft.odometer = 100
         state.draft.liters = 5
-        try state.save()
+        state.autosave.save()
         return dependencies.store.refuelings(of: bike.id).first
     }
 
@@ -24,28 +24,28 @@ import Testing
 
     @Test func 走行距離と給油量がそろうまで保存できない() throws {
         let state = RefuelingFormViewState(try dependencies(), of: bike.id)
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.odometer = 12_345
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.liters = 8.5
-        #expect(state.canSave)
+        #expect(state.autosave.value != nil)
     }
 
     @Test func 正しくない数では保存できない() throws {
         let state = RefuelingFormViewState(try dependencies(), of: bike.id)
         state.draft.odometer = 12_345
         state.draft.liters = 0
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.liters = 0.004
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.liters = 8.5
         state.draft.amount = -1
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.amount = .max
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
         state.draft.amount = nil
         state.draft.odometer = -5
-        #expect(!state.canSave)
+        #expect(state.autosave.value == nil)
     }
 
     @Test func 新しい給油を保存する() throws {
@@ -55,7 +55,7 @@ import Testing
         state.draft.liters = 8.534
         state.draft.amount = 1_450
         state.draft.station = " ENEOS \n"
-        try state.save()
+        state.autosave.save()
 
         let saved = try #require(dependencies.store.refuelings(of: bike.id).first)
         #expect(saved == Refueling(id: saved.id, date: day(0), odometer: 12_345, liters: 8.53, amount: 1_450, station: "ENEOS"))
@@ -66,7 +66,7 @@ import Testing
         let state = RefuelingFormViewState(dependencies, of: bike.id)
         state.draft.odometer = 100
         state.draft.liters = liters
-        try state.save()
+        state.autosave.save()
         #expect(dependencies.store.refuelings(of: bike.id).map(\.liters) == [liters])
     }
 
@@ -81,10 +81,10 @@ import Testing
         let dependencies = try dependencies()
         let refueling = Refueling(date: day(-10), odometer: 1_000, liters: 5, fuelType: .regular, amount: 900, station: "出光", coordinate: here)
         try dependencies.store.save(refueling, of: bike.id)
-        let state = RefuelingFormViewState(dependencies, editing: refueling, of: bike.id)
+        let state = RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id)
         #expect(state.conflict == nil)
         state.draft.liters = 5.5
-        try state.save()
+        state.autosave.save()
 
         var expected = refueling
         expected.liters = 5.5
@@ -116,7 +116,7 @@ import Testing
         let refueling = Refueling(date: day(-1), odometer: 1_200, liters: 5)
         try dependencies.store.save(Refueling(date: day(-9), odometer: 1_000, liters: 5), of: bike.id)
         try dependencies.store.save(refueling, of: bike.id)
-        #expect(RefuelingFormViewState(dependencies, editing: refueling, of: bike.id).latest?.odometer == 1_000)
+        #expect(RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id).latest?.odometer == 1_000)
     }
 
     // MARK: 打ち間違いに気づく
@@ -141,9 +141,22 @@ import Testing
         let refueling = Refueling(date: day(-1), odometer: 1_200, liters: 5)
         try dependencies.store.save(Refueling(date: day(-9), odometer: 1_000, liters: 5), of: bike.id)
         try dependencies.store.save(refueling, of: bike.id)
-        let state = RefuelingFormViewState(dependencies, editing: refueling, of: bike.id)
+        let state = RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id)
         state.draft.odometer = 1_250
         #expect(state.result?.distance == 250)
+    }
+
+    @Test func 保存した給油の燃費と食い違いを出す() throws {
+        let dependencies = try dependencies()
+        let refueling = Refueling(date: day(-5), odometer: 1_200, liters: 5)
+        try dependencies.store.save(Refueling(date: day(-9), odometer: 1_000, liters: 5), of: bike.id)
+        try dependencies.store.save(refueling, of: bike.id)
+        let state = RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id)
+        #expect(state.result?.kilometersPerLiter == 40)
+        #expect(state.conflict == nil)
+
+        try dependencies.store.save(Maintenance(date: day(-1), title: "洗車", odometer: 1_100), of: bike.id)
+        #expect(state.conflict?.odometer == 1_100)
     }
 
     // MARK: スタンド
@@ -155,7 +168,7 @@ import Testing
         #expect(state.draft.station == "ENEOS")
         #expect(state.stations == near)
         #expect(state.search == .idle)
-        #expect(!state.isEdited)
+        #expect(!state.autosave.isEdited)
         #expect(try save(state, in: dependencies)?.coordinate == here)
     }
 
@@ -252,10 +265,10 @@ import Testing
         let dependencies = try dependencies()
         let refueling = Refueling(date: day(0), odometer: 1_000, liters: 5, coordinate: here)
         try dependencies.store.save(refueling, of: bike.id)
-        let state = RefuelingFormViewState(dependencies, editing: refueling, of: bike.id)
+        let state = RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id)
         state.draft.coordinate = nil
-        #expect(state.isEdited)
-        try state.save()
+        #expect(state.autosave.isEdited)
+        state.autosave.save()
         #expect(dependencies.store.refueling(refueling.id)?.coordinate == nil)
     }
 
@@ -263,12 +276,12 @@ import Testing
         let dependencies = try dependencies(locator: FakeLocator(values: [], failure: LocatorFailure.denied), stations: near)
         let refueling = Refueling(date: day(-10), odometer: 1_000, liters: 5, station: "農協", coordinate: Coordinate(latitude: 35, longitude: 139))
         try dependencies.store.save(refueling, of: bike.id)
-        let state = RefuelingFormViewState(dependencies, editing: refueling, of: bike.id)
+        let state = RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id)
         await state.findStations()
         #expect(state.stations == near)
         #expect(state.search == .idle)
         state.draft.date = day(-9)
-        try state.save()
+        state.autosave.save()
 
         var expected = refueling
         expected.date = day(-9)

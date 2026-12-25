@@ -193,7 +193,7 @@ import Testing
         form.inspection.odometer = 12_000
         #expect(form.conflict == nil)
         form.saveProgress()
-        #expect(RefuelingDetailViewState(dependencies, id: refueling.id, of: bike.id).conflict == nil)
+        #expect(RefuelingFormViewState(dependencies, editing: refueling.id, of: bike.id).conflict == nil)
         form.inspection.date = day(1)
         #expect(form.conflict?.odometer == 12_010)
     }

@@ -1,16 +1,16 @@
 import SwiftUI
 
 /// 入力画面の外枠
-struct FormSheetView<ViewState: FormViewState, Content: View>: View {
+struct FormSheetView<Buttons: ViewModifier, Content: View>: View {
     let title: LocalizedStringKey
     let vehicleName: String
-    let state: ViewState
+    let buttons: Buttons
     let content: Content
 
-    init(_ title: LocalizedStringKey, vehicleName: String, _ state: ViewState, @ViewBuilder content: () -> Content) {
+    init(_ title: LocalizedStringKey, vehicleName: String, _ buttons: Buttons, @ViewBuilder content: () -> Content) {
         self.title = title
         self.vehicleName = vehicleName
-        self.state = state
+        self.buttons = buttons
         self.content = content()
     }
 
@@ -21,7 +21,43 @@ struct FormSheetView<ViewState: FormViewState, Content: View>: View {
                 .navigationTitle(title)
                 .navigationSubtitle(vehicleName)
                 .navigationBarTitleDisplayMode(.inline)
-                .modifier(SaveOrCancel(state: state))
+                .modifier(buttons)
+        }
+    }
+}
+
+/// 「閉じる」のボタン。必須の項目がそろっていれば、閉じるときに保存する
+struct SaveOnClose<Draft: Equatable, Value: Equatable>: ViewModifier {
+    @Bindable var autosave: AutosaveViewState<Draft, Value>
+    var loading = false
+    @State private var discarding = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる", role: .close, action: close)
+                        .disabled(loading)
+                        .confirmationDialog("入力した内容を破棄しますか?", isPresented: $discarding, titleVisibility: .visible) {
+                            Button("破棄", role: .destructive) { dismiss() }
+                        } message: {
+                            Text("必須の項目が空か、正しくない値があるので、保存できません。")
+                        }
+                }
+            }
+            .onChange(of: scenePhase) { autosave.save() }
+            .savingFailureAlert($autosave.failed) { dismiss() }
+            .interactiveDismissDisabled(autosave.isEdited || loading)
+    }
+
+    private func close() {
+        if autosave.isEdited, autosave.value == nil {
+            discarding = true
+        } else {
+            autosave.save()
+            if !autosave.failed { dismiss() }
         }
     }
 }
@@ -75,8 +111,14 @@ struct SaveOrCancel<ViewState: FormViewState>: ViewModifier {
 }
 
 extension View {
-    func savingFailureAlert(_ failed: Binding<Bool>) -> some View {
-        alert("保存できませんでした", isPresented: failed) {} message: {
+    /// `discard`を渡すと、保存をあきらめて閉じることもできる
+    func savingFailureAlert(_ failed: Binding<Bool>, discard: (() -> Void)? = nil) -> some View {
+        alert("保存できませんでした", isPresented: failed) {
+            if let discard {
+                Button("破棄", role: .destructive, action: discard)
+                Button("直す", role: .cancel) {}
+            }
+        } message: {
             Text("端末の空き容量が足りないか、この乗り物がほかの端末で削除された可能性があります。")
         }
     }
