@@ -1398,6 +1398,16 @@
         }
       }
     },
+    "直近の走行距離は%lld km(%@)です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last odometer reading: %1$lld km (%2$@)"
+          }
+        }
+      }
+    },
     "省略" : {
       "localizations" : {
         "en" : {

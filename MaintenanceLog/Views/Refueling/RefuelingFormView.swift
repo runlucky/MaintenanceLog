@@ -13,8 +13,13 @@ struct RefuelingFormView: View {
                 NumberFieldView("給油量", value: $state.draft.liters, unit: "L", isRequired: true)
                     .keyboardType(.decimalPad)
             } footer: {
-                if let result = state.result {
-                    Text("前回から\(result.distance) km、燃費は\(result.kilometersPerLiter, format: .number.precision(.fractionLength(1))) km/L")
+                VStack(alignment: .leading) {
+                    if let latest = state.latest, let odometer = latest.odometer {
+                        Text("直近の走行距離は\(odometer) km(\(latest.date, format: .dateTime.year().month().day()))です。")
+                    }
+                    if let result = state.result {
+                        Text("前回から\(result.distance) km、燃費は\(result.kilometersPerLiter, format: .number.precision(.fractionLength(1))) km/L")
+                    }
                 }
             }
 

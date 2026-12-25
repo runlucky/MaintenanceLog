@@ -91,6 +91,34 @@ import Testing
         #expect(dependencies.store.refuelings(of: bike.id) == [expected])
     }
 
+    // MARK: 走行距離の目安
+
+    @Test func 選んだ日付までで最も新しい走行距離を全種類の記録から探す() throws {
+        let dependencies = try dependencies()
+        let store = dependencies.store
+        let state = RefuelingFormViewState(dependencies, of: bike.id)
+        #expect(state.latest == nil)
+        try store.save(Refueling(date: day(-20), odometer: 1_000, liters: 5), of: bike.id)
+        try store.save(Inspection(kind: .oneYear, date: day(-10), odometer: 1_300), of: bike.id)
+        try store.save(Maintenance(date: day(-5), title: "オイル交換", odometer: 1_500), of: bike.id)
+        try store.save(Maintenance(date: day(-1), title: "自動車税"), of: bike.id)
+        #expect(state.latest?.odometer == 1_500)
+        state.draft.date = day(-5)
+        #expect(state.latest?.odometer == 1_500)
+        state.draft.date = day(-6)
+        #expect(state.latest?.odometer == 1_300)
+        state.draft.date = day(-30)
+        #expect(state.latest == nil)
+    }
+
+    @Test func 直している給油そのものは直近の走行距離にしない() throws {
+        let dependencies = try dependencies()
+        let refueling = Refueling(date: day(-1), odometer: 1_200, liters: 5)
+        try dependencies.store.save(Refueling(date: day(-9), odometer: 1_000, liters: 5), of: bike.id)
+        try dependencies.store.save(refueling, of: bike.id)
+        #expect(RefuelingFormViewState(dependencies, editing: refueling, of: bike.id).latest?.odometer == 1_000)
+    }
+
     // MARK: 打ち間違いに気づく
 
     @Test func 入力しながら距離と燃費を確かめられる() throws {

@@ -73,6 +73,11 @@ import Observation
         )
     }
 
+    /// 走行距離が分かる記録のうち、選んだ日付までで最も新しいもの
+    var latest: Record? {
+        dependencies.store.records(of: vehicleID).first { $0.id.value != refuelingID && $0.odometer != nil && $0.date <= draft.date }
+    }
+
     /// 前の給油からの距離と燃費
     var result: FuelEconomy.Point? {
         guard let refueling else { return nil }
