@@ -1075,16 +1075,6 @@
         }
       }
     },
-    "日時" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date"
-          }
-        }
-      }
-    },
     "時期が来ています" : {
       "localizations" : {
         "en" : {

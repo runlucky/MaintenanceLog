@@ -52,6 +52,25 @@ import Testing
         #expect(try raw { try $0.fetch(FetchDescriptor<RefuelingEntity>()).map(\.fuelType) } == ["E85"])
     }
 
+    @Test func 日付は時刻を除いて読み変えたときだけ正午で書く() throws {
+        let evening = day(0).addingTimeInterval(18 * 3_600)
+        let store = try store { context, vehicle in
+            let refueling = RefuelingEntity(id: recordID)
+            context.insert(refueling)
+            refueling.date = evening
+            refueling.vehicle = vehicle
+        }
+        var refueling = try #require(store.refueling(recordID))
+        #expect(refueling.date == day(0))
+        refueling.odometer = 100
+        try store.save(refueling, of: vehicleID, replacing: store.refueling(recordID))
+        #expect(try raw { try $0.fetch(FetchDescriptor<RefuelingEntity>()).map(\.date) } == [evening])
+
+        refueling.date = day(-1)
+        try store.save(refueling, of: vehicleID, replacing: store.refueling(recordID))
+        #expect(try raw { try $0.fetch(FetchDescriptor<RefuelingEntity>()).map(\.date) } == [day(-1).addingTimeInterval(12 * 3_600)])
+    }
+
     private func inspection(_ results: String) throws -> RecordStore {
         try store { context, vehicle in
             let inspection = InspectionEntity(id: recordID)

@@ -32,7 +32,7 @@ import Observation
         let vehicle = dependencies.store.vehicle(vehicleID)
         let history = dependencies.store.inspections(of: vehicleID)
         original = Inspection(
-            kind: history.nextKind(on: today), date: today,
+            kind: history.nextKind(on: today), date: today.day,
             frameNumber: vehicle.map(\.frameNumber).flatMap { $0.isEmpty ? nil : $0 } ?? history.first?.frameNumber ?? "",
             plateNumber: vehicle.map(\.plateNumber).flatMap { $0.isEmpty ? nil : $0 } ?? history.first?.plateNumber ?? "",
             results: history.notApplicable, inspector: history.lastInspector(isOwner: true)

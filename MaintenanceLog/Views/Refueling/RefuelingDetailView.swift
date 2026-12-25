@@ -17,7 +17,7 @@ struct RefuelingDetailView: View {
                     OdometerRowView(odometer: refueling.odometer, conflict: state.conflict)
                 }
                 Section {
-                    LabeledContent("日時") { Text(refueling.date, format: .dateTime) }
+                    LabeledContent("日付") { Text(refueling.date, format: .dateTime.year().month().day()) }
                     if let fuelType = refueling.fuelType {
                         LabeledContent("油種") { Text(fuelType.title) }
                     }

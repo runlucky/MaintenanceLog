@@ -66,8 +66,17 @@ import Testing
         #expect(economy.line(.median).isEmpty)
     }
 
-    @Test func 同じ日時の給油は走行距離の順に数える() {
+    @Test func 同じ日の給油は走行距離の順に数える() {
         let last = Refueling(date: day(0), odometer: 1_300, liters: 5), first = Refueling(date: day(0), odometer: 1_100, liters: 5)
         #expect(FuelEconomy([last, first, Refueling(date: day(-9), odometer: 1_000, liters: 5)]).points.map(\.distance) == [100, 200])
+    }
+
+    @Test func 同じ日のあとの給油は線に含めない() {
+        let economy = FuelEconomy([
+            refueling(2026, 1, 1, odometer: 1_000, liters: 9),
+            refueling(2026, 1, 10, odometer: 1_300, liters: 10),
+            refueling(2026, 1, 10, odometer: 1_400, liters: 2),
+        ])
+        #expect(economy.line(.average).map(\.kilometersPerLiter) == [30, 400 / 12])
     }
 }

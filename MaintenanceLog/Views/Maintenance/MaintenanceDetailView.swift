@@ -9,7 +9,7 @@ struct MaintenanceDetailView: View {
         if let maintenance = state.maintenance {
             List {
                 Section {
-                    LabeledContent("日時") { Text(maintenance.date, format: .dateTime) }
+                    LabeledContent("日付") { Text(maintenance.date, format: .dateTime.year().month().day()) }
                     if let odometer = maintenance.odometer {
                         OdometerRowView(odometer: odometer, conflict: state.conflict)
                     }

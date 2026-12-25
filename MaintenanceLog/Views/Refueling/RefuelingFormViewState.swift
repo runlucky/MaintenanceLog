@@ -36,7 +36,7 @@ import Observation
         editing = nil
         refuelingID = UUID()
         today = dependencies.now()
-        let draft = Draft(date: today, fuelType: dependencies.store.refuelings(of: vehicleID).first?.fuelType)
+        let draft = Draft(date: today.day, fuelType: dependencies.store.refuelings(of: vehicleID).first?.fuelType)
         self.draft = draft
         original = draft
     }

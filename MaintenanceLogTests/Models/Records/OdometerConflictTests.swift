@@ -46,8 +46,8 @@ import Testing
         #expect(conflict(49_500, day(7)) == nil)
     }
 
-    @Test func 日時がまったく同じ記録とは比べない() {
-        let records = [1_000, 1_200].map { Record.refueling(Refueling(date: day(0), odometer: $0, liters: 5)) }
+    @Test func 同じ日の記録とは比べない() {
+        let records = [(18, 1_000), (9, 1_200)].map { Record.refueling(Refueling(date: day(0).addingTimeInterval($0.0 * 3_600), odometer: $0.1, liters: 5)) }
         #expect(OdometerConflict(records[0], among: records) == nil)
         #expect(OdometerConflict(records[1], among: records) == nil)
         let next = Record.refueling(Refueling(date: day(1), odometer: 1_100, liters: 5))

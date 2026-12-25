@@ -18,7 +18,7 @@ import Observation
         self.vehicleID = vehicleID
         isNew = true
         today = dependencies.now()
-        let draft = Maintenance(date: today)
+        let draft = Maintenance(date: today.day)
         self.draft = draft
         original = draft
     }

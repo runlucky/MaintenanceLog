@@ -23,7 +23,7 @@ struct MaintenanceFormView: View {
             }
 
             Section {
-                DatePicker("日時", selection: $state.draft.date, in: ...state.today)
+                DatePicker("日付", selection: $state.draft.date, in: ...state.today, displayedComponents: .date)
                 NumberFieldView("走行距離", value: $state.draft.odometer, unit: "km", isRequired: state.needsOdometer)
                 NumberFieldView("金額", value: $state.draft.amount, unit: "円")
             }

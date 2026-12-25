@@ -99,7 +99,7 @@ import Testing
 
     @Test func 同じ日に複数の記録があれば走行距離は大きいほうを使う() throws {
         let bike = try register(.motorcycle)
-        try store.save(Refueling(date: day(0).addingTimeInterval(-3_600), odometer: 12_010, liters: 5), of: bike.id)
+        try store.save(Refueling(date: day(0), odometer: 12_010, liters: 5), of: bike.id)
         try store.save(Inspection(kind: .oneYear, date: day(0), odometer: 12_000), of: bike.id)
         #expect(VehicleInfoViewState(dependencies, of: bike.id).odometer == 12_010)
     }

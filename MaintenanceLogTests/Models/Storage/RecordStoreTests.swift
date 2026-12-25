@@ -97,6 +97,18 @@ import Testing
         #expect(store.records(of: bike.id) == [.maintenance(maintenance), .refueling(refueling), .inspection(inspection)])
     }
 
+    @Test func 同じ日の記録は走行距離の大きい順に並ぶ() throws {
+        let evening = Refueling(date: day(2).addingTimeInterval(18 * 3_600), odometer: 100, liters: 5)
+        let morning = Refueling(date: day(2).addingTimeInterval(9 * 3_600), odometer: 300, liters: 5)
+        let oil = Maintenance(date: day(2), title: "オイル交換", odometer: 200)
+        try store.save(evening, of: bike.id)
+        try store.save(morning, of: bike.id)
+        try store.save(oil, of: bike.id)
+
+        #expect(store.records(of: bike.id).map(\.odometer) == [300, 200, 100])
+        #expect(store.refuelings(of: bike.id).map(\.odometer) == [300, 100])
+    }
+
     @Test func 給油のすべての項目を読み書きできる() throws {
         var refueling = Refueling(
             date: day(1), odometer: 12_345, liters: 8.53, fuelType: .premium, amount: 1_580,

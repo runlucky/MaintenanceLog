@@ -19,7 +19,7 @@ struct RefuelingFormView: View {
             }
 
             Section {
-                DatePicker("日時", selection: $state.draft.date, in: ...state.today)
+                DatePicker("日付", selection: $state.draft.date, in: ...state.today, displayedComponents: .date)
                 Picker("油種", selection: $state.draft.fuelType) {
                     Text("選ばない").tag(FuelType?.none)
                     ForEach(FuelType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }

@@ -187,7 +187,7 @@ import Testing
     }
 
     @Test func 同じ日の給油とは走行距離を比べない() throws {
-        let refueling = Refueling(date: day(0).addingTimeInterval(-3_600), odometer: 12_010, liters: 5)
+        let refueling = Refueling(date: day(0), odometer: 12_010, liters: 5)
         try store.save(refueling, of: bike.id)
         let form = newForm()
         form.inspection.odometer = 12_000

@@ -42,6 +42,7 @@ final class RecordStore {
     func refuelings(of vehicleID: Vehicle.ID) -> [Refueling] {
         fetchOrEmpty(#Predicate<RefuelingEntity> { $0.vehicle?.id == vehicleID }, sortBy: [SortDescriptor(\.date, order: .reverse), SortDescriptor(\.id)])
             .map { Refueling($0) }
+            .sorted { ($1.date, $1.odometer) < ($0.date, $0.odometer) }
     }
 
     /// 新しい順
@@ -62,12 +63,12 @@ final class RecordStore {
         .compactMap { Inspection($0) }
     }
 
-    /// 全種類をまとめて新しい順
+    /// 全種類をまとめて新しい順。同じ日の中では、走行距離の大きい順
     func records(of vehicleID: Vehicle.ID) -> [Record] {
         (refuelings(of: vehicleID).map(Record.refueling)
             + maintenances(of: vehicleID).map(Record.maintenance)
             + inspections(of: vehicleID).map(Record.inspection))
-            .sorted { $1.date < $0.date }
+            .sorted { ($1.date, $1.odometer ?? 0) < ($0.date, $0.odometer ?? 0) }
     }
 
     func refueling(_ id: Refueling.ID) -> Refueling? {
@@ -123,7 +124,7 @@ final class RecordStore {
             let id = refueling.id
             let edit = try context.edit(#Predicate<RefuelingEntity> { $0.id == id }, from: original, to: refueling, orAdd: RefuelingEntity(id: id))
             edit.entity.vehicle = try context.vehicle(vehicleID)
-            edit.write(\.date, to: \.date)
+            edit.write(\.date.noon, to: \.date)
             edit.write(\.odometer, to: \.odometer)
             edit.write(\.liters, to: \.liters)
             edit.write(\.fuelType?.rawValue, to: \.fuelType)
@@ -139,7 +140,7 @@ final class RecordStore {
             let id = maintenance.id
             let edit = try context.edit(#Predicate<MaintenanceEntity> { $0.id == id }, from: original, to: maintenance, orAdd: MaintenanceEntity(id: id))
             edit.entity.vehicle = try context.vehicle(vehicleID)
-            edit.write(\.date, to: \.date)
+            edit.write(\.date.noon, to: \.date)
             edit.write(\.title, to: \.title)
             edit.write(\.odometer, to: \.odometer)
             edit.write(\.memo, to: \.memo)
@@ -156,7 +157,7 @@ final class RecordStore {
             let edit = try context.edit(#Predicate<InspectionEntity> { $0.id == id }, from: original, to: inspection, orAdd: InspectionEntity(id: id))
             edit.entity.vehicle = try context.vehicle(vehicleID)
             edit.write(\.kind.rawValue, to: \.kind)
-            edit.write(\.date, to: \.date)
+            edit.write(\.date.noon, to: \.date)
             edit.write(\.odometer, to: \.odometer)
             edit.write(\.frameNumber, to: \.frameNumber)
             edit.write(\.plateNumber, to: \.plateNumber)
@@ -168,7 +169,7 @@ final class RecordStore {
             edit.write(\.mechanic?.name, to: \.mechanicName)
             edit.write({ $0.mechanic?.address ?? "" }, to: \.mechanicAddress)
             edit.write(\.summary, to: \.summary)
-            edit.write(\.servicedOn, to: \.servicedOn)
+            edit.write(\.servicedOn?.noon, to: \.servicedOn)
             edit.write(\.amount, to: \.amount)
             edit.write(\.isCompleted, to: \.isCompleted)
             edit.entity.attachments = context.update(edit.entity.attachments ?? [], from: original?.attachments.map(\.id) ?? [], to: inspection.attachments)
@@ -309,6 +310,7 @@ private extension ModelContext {
 // MARK: 保存する形との変換
 //
 // 新しいバージョンのアプリが入れた、このバージョンの知らない値も届く。読めない値は、書き戻さずに残す。
+// 日付は、時刻を除いて読み、正午にして書く。0時で書くと、時差が1時間あるだけの場所でも前の日に変わる。
 
 private extension VehicleKind {
     /// 知らない種類は、法定点検のない「車」として扱う
@@ -327,7 +329,7 @@ private extension Vehicle {
 private extension Refueling {
     init(_ entity: RefuelingEntity) {
         self.init(
-            id: entity.id, date: entity.date, odometer: entity.odometer, liters: entity.liters,
+            id: entity.id, date: entity.date.day, odometer: entity.odometer, liters: entity.liters,
             fuelType: entity.fuelType.flatMap(FuelType.init), amount: entity.amount, station: entity.station,
             coordinate: entity.latitude.flatMap { latitude in entity.longitude.map { Coordinate(latitude: latitude, longitude: $0) } }
         )
@@ -337,7 +339,7 @@ private extension Refueling {
 private extension Maintenance {
     init(_ entity: MaintenanceEntity) {
         self.init(
-            id: entity.id, date: entity.date, title: entity.title, odometer: entity.odometer, memo: entity.memo, amount: entity.amount,
+            id: entity.id, date: entity.date.day, title: entity.title, odometer: entity.odometer, memo: entity.memo, amount: entity.amount,
             interval: ServiceInterval(distance: entity.intervalDistance, months: entity.intervalMonths),
             photos: [Attachment](entity.photos)
         )
@@ -349,12 +351,12 @@ private extension Inspection {
     init?(_ entity: InspectionEntity) {
         guard let kind = InspectionKind(rawValue: entity.kind) else { return nil }
         self.init(
-            id: entity.id, kind: kind, date: entity.date, odometer: entity.odometer,
+            id: entity.id, kind: kind, date: entity.date.day, odometer: entity.odometer,
             frameNumber: entity.frameNumber, plateNumber: entity.plateNumber,
             results: [InspectionItem.ID: InspectionResult](decoding: entity.results),
             inspector: Performer(isOwner: entity.inspectorIsOwner, name: entity.inspectorName, address: entity.inspectorAddress),
             mechanic: entity.mechanicName.map { Performer(isOwner: entity.mechanicIsOwner, name: $0, address: entity.mechanicAddress) },
-            summary: entity.summary, servicedOn: entity.servicedOn, amount: entity.amount,
+            summary: entity.summary, servicedOn: entity.servicedOn?.day, amount: entity.amount,
             attachments: [Attachment](entity.attachments), isCompleted: entity.isCompleted
         )
     }

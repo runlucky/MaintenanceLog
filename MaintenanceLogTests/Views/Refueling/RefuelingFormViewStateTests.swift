@@ -172,9 +172,7 @@ import Testing
         #expect(state.draft.station.isEmpty)
         state.draft.date = day(0)
         #expect(state.draft.station == "ENEOS")
-        // 24時間たっていなくても、昨日なら使わない
-        state.draft.date = day(0).addingTimeInterval(-13 * 3_600)
-        #expect(state.draft.station.isEmpty)
+        state.draft.date = day(-1)
         #expect(try save(state, in: dependencies)?.coordinate == nil)
     }
 
@@ -199,7 +197,8 @@ import Testing
         let state = RefuelingFormViewState(try dependencies(stations: near), of: bike.id)
         await state.findStations()
         state.draft.station = ""
-        state.draft.date = day(0).addingTimeInterval(-600)
+        state.draft.date = day(-1)
+        state.draft.date = day(0)
         #expect(state.draft.station.isEmpty)
     }
 

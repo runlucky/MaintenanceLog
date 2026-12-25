@@ -41,11 +41,8 @@ import Observation
     /// 開いたまま日が変わったら呼ぶ
     func updateToday() { today = dependencies.now() }
 
-    /// いちばん新しい日の値。法定点検は日付しか入力しないので、同じ日の中では大きい値を使う
-    var odometer: Int? {
-        let records = store.records(of: vehicleID).filter { $0.odometer != nil }
-        return records.prefix { Calendar.current.isDate($0.date, inSameDayAs: records[0].date) }.compactMap(\.odometer).max()
-    }
+    /// いちばん新しい日の値。同じ日の中では、大きい値を使う
+    var odometer: Int? { store.records(of: vehicleID).lazy.compactMap(\.odometer).first }
 
     // MARK: 編集と削除
 
