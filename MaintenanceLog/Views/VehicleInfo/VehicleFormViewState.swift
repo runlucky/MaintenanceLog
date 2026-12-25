@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// 乗り物の登録と編集
+/// 乗り物の登録
 @Observable final class VehicleFormViewState: FormViewState {
     struct Draft: Equatable {
         var name = ""
@@ -11,12 +11,10 @@ import Observation
         var photo: Attachment? = nil
     }
 
-    var draft: Draft
+    var draft = Draft()
     let photoLoader = AttachmentLoaderViewState()
 
-    private let editing: Vehicle?
-    private let original: Draft
-    private let vehicleID: Vehicle.ID
+    private let vehicleID = UUID()
     private let saved: (Vehicle.ID) -> Void
     private let store: RecordStore
 
@@ -24,47 +22,38 @@ import Observation
     init(_ dependencies: Dependencies, saved: @escaping (Vehicle.ID) -> Void) {
         store = dependencies.store
         self.saved = saved
-        editing = nil
-        vehicleID = UUID()
-        original = Draft()
-        draft = Draft()
     }
 
-    init(_ dependencies: Dependencies, editing vehicle: Vehicle) {
-        store = dependencies.store
-        saved = { _ in }
-        editing = vehicle
-        vehicleID = vehicle.id
-        let draft = Draft(
-            name: vehicle.name, kind: vehicle.kind, frameNumber: vehicle.frameNumber, plateNumber: vehicle.plateNumber, photo: vehicle.photo
-        )
-        self.draft = draft
-        original = draft
-    }
-
-    var isNew: Bool { editing == nil }
-
-    var isEdited: Bool { draft != original }
+    var isEdited: Bool { draft != Draft() }
 
     var canSave: Bool { vehicle != nil && !photoLoader.loading }
 
     private var vehicle: Vehicle? {
-        let name = draft.name.trimmed
-        guard !name.isEmpty, let kind = draft.kind else { return nil }
-        return Vehicle(
-            id: vehicleID, name: name, kind: kind, frameNumber: draft.frameNumber.trimmed,
-            plateNumber: draft.plateNumber.trimmed, photo: draft.photo
-        )
+        draft.kind.flatMap { kind in
+            Vehicle(
+                id: vehicleID, name: draft.name, kind: kind, frameNumber: draft.frameNumber, plateNumber: draft.plateNumber, photo: draft.photo
+            )
+            .storable
+        }
     }
 
     func save() throws {
         guard let vehicle else { return }
-        try store.save(vehicle, replacing: editing)
-        if isNew { try store.save(Spec.initial(for: vehicle.kind), of: vehicleID) }
+        try store.save(vehicle)
+        try store.save(Spec.initial(for: vehicle.kind), of: vehicleID)
         saved(vehicleID)
     }
+}
 
-    func data(of photo: Attachment) -> Data? { store.data(of: photo) }
+extension Vehicle {
+    /// 保存する形にしたもの。名前が空ならnil
+    var storable: Vehicle? {
+        var vehicle = self
+        vehicle.name = name.trimmed
+        vehicle.frameNumber = frameNumber.trimmed
+        vehicle.plateNumber = plateNumber.trimmed
+        return vehicle.name.isEmpty ? nil : vehicle
+    }
 }
 
 private extension Spec {

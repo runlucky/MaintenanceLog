@@ -11,36 +11,43 @@ struct VehicleInfoView: View {
     }
 
     var body: some View {
-        List {
-            if let vehicle = state.vehicle {
-                HeaderSectionView(vehicle: vehicle, data: state.data)
+        if let vehicle = state.vehicle {
+            Form {
+                HeaderSectionView(settings: state.settings, data: state.data)
                 ServicesSectionView(services: state.services, odometer: state.odometer, vehicle: vehicle)
-                SpecsSectionView(specs: state.specs, edit: state.editSpecs)
-                VehicleSectionView(vehicle: vehicle, contents: state.contents, edit: state.editVehicle) { try delete(vehicle.id) }
+                SpecsSectionView(specs: state.specs)
+                SettingsSectionsView(settings: state.settings, photoLoader: state.photoLoader)
+                DeleteVehicleSectionView(name: vehicle.name, contents: state.contents) { try delete(vehicle.id) }
             }
+            .scrollDismissesKeyboard(.immediately)
+            .onChange(of: scenePhase) { state.updateToday() }
+            .navigationTitle("車体情報")
+            .navigationBarTitleDisplayMode(.inline)
+            .autosaved(state.specs)
+            .autosaved(state.settings)
         }
-        .onChange(of: scenePhase) { state.updateToday() }
-        .navigationTitle("車体情報")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $state.specsForm) { SpecsFormView(state: $0) }
-        .sheet(item: $state.vehicleForm) { VehicleFormView(state: $0) }
     }
 }
 
 private struct HeaderSectionView: View {
-    let vehicle: Vehicle
+    @Bindable var settings: AutosaveViewState<Vehicle, Vehicle>
     let data: (Attachment) -> Data?
 
     var body: some View {
         Section {
-            if let photo = vehicle.photo {
+            if let photo = settings.draft.photo {
                 AttachmentImageView(photo, data: data)
                     .frame(height: 220)
                     .listRowInsets(EdgeInsets())
                     .accessibilityHidden(true)
             }
-            Label(vehicle.name, systemImage: vehicle.kind.systemImage)
-                .font(.title2.bold())
+            Label {
+                TextField("名前", text: $settings.draft.name, prompt: Text("必須"))
+                    .accessibilityLabel("名前")
+            } icon: {
+                Image(systemName: settings.draft.kind.systemImage)
+            }
+            .font(.title2.bold())
         }
     }
 }
@@ -97,48 +104,66 @@ private struct ServiceRowView: View {
 }
 
 private struct SpecsSectionView: View {
-    let specs: [Spec]
-    let edit: () -> Void
+    @Bindable var specs: AutosaveViewState<[Spec], [Spec]>
+    @FocusState private var focus: Spec.ID?
 
     var body: some View {
-        Section("覚え書き") {
-            ForEach(specs) { spec in
-                LabeledContent(spec.name) { ValueTextView(spec.value) }
+        Section {
+            ForEach($specs.draft) { $spec in
+                VStack(alignment: .leading) {
+                    TextField("項目名", text: $spec.name)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .focused($focus, equals: spec.id)
+                        .accessibilityLabel("項目名")
+                    TextField("値", text: $spec.value, prompt: Text("未記入"), axis: .vertical)
+                        .accessibilityLabel(spec.name.isEmpty ? Text("値") : Text(spec.name))
+                }
             }
-            Button("覚え書きを編集", systemImage: "pencil", action: edit)
+            .onDelete { specs.draft.remove(atOffsets: $0) }
+            .onMove { specs.draft.move(fromOffsets: $0, toOffset: $1) }
+            Button("項目を追加", systemImage: "plus") {
+                let spec = Spec()
+                specs.draft.append(spec)
+                focus = spec.id
+            }
+        } header: {
+            Text("覚え書き")
+        } footer: {
+            Text("左へスワイプすると削除、長押しして動かすと並べ替えができます。")
         }
     }
 }
 
-private struct ValueTextView: View {
-    let value: String
-
-    init(_ value: String) { self.value = value }
+private struct SettingsSectionsView: View {
+    @Bindable var settings: AutosaveViewState<Vehicle, Vehicle>
+    let photoLoader: AttachmentLoaderViewState
 
     var body: some View {
-        if value.isEmpty { Text("未記入").foregroundStyle(.tertiary) } else { Text(value) }
+        Section("乗り物の設定") {
+            Picker("種類", selection: $settings.draft.kind) {
+                ForEach(VehicleKind.allCases, id: \.self) { Label($0.title, systemImage: $0.systemImage).tag($0) }
+            }
+            VehiclePhotoButtonsView(photo: $settings.draft.photo, loader: photoLoader)
+        }
+
+        if settings.draft.kind.recordKinds.contains(.inspection) {
+            VehicleNumbersSectionView(frameNumber: $settings.draft.frameNumber, plateNumber: $settings.draft.plateNumber)
+        }
     }
 }
 
-private struct VehicleSectionView: View {
-    let vehicle: Vehicle
+private struct DeleteVehicleSectionView: View {
+    let name: String
     let contents: VehicleInfoViewState.Contents
-    let edit: () -> Void
     let delete: () throws -> Void
     @State private var confirming = false
     @State private var failed = false
 
     var body: some View {
-        Section("乗り物の設定") {
-            LabeledContent("種類") { Text(vehicle.kind.title) }
-            if vehicle.kind.recordKinds.contains(.inspection) {
-                LabeledContent("車台番号") { ValueTextView(vehicle.frameNumber) }
-                LabeledContent("ナンバー") { ValueTextView(vehicle.plateNumber) }
-            }
-            Button("乗り物を編集", systemImage: "pencil", action: edit)
-            Button("乗り物を削除", systemImage: "trash", role: .destructive) { confirming = true }
-                .listItemTint(.red)
-                .confirmationDialog("\(vehicle.name)を削除しますか?", isPresented: $confirming, titleVisibility: .visible) {
+        Section {
+            Button("乗り物を削除", role: .destructive) { confirming = true }
+                .confirmationDialog("\(name)を削除しますか?", isPresented: $confirming, titleVisibility: .visible) {
                     Button("削除", role: .destructive) { do { try delete() } catch { failed = true } }
                 } message: {
                     Text("この乗り物の記録\(contents.records)件も消えます。元には戻せません。")

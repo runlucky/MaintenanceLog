@@ -516,16 +516,6 @@
         }
       }
     },
-    "乗り物を編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Vehicle"
-          }
-        }
-      }
-    },
     "乗り物を追加" : {
       "localizations" : {
         "en" : {
@@ -702,6 +692,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photo %lld.heic"
+          }
+        }
+      }
+    },
+    "写真を外しますか?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the photo?"
           }
         }
       }
@@ -1685,16 +1685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Specs"
-          }
-        }
-      }
-    },
-    "覚え書きを編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Specs"
           }
         }
       }

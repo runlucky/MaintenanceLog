@@ -18,7 +18,7 @@ import Testing
         return try #require(home.vehicle)
     }
 
-    // MARK: 登録と編集
+    // MARK: 登録と設定
 
     @Test func 名前と種類を決めるまで登録できない() {
         let form = HomeViewState(dependencies).registration()
@@ -40,37 +40,78 @@ import Testing
         #expect(specs.allSatisfy { !$0.name.isEmpty && $0.value.isEmpty })
     }
 
-    @Test func 編集しても覚え書きと番号はそのまま残る() throws {
+    @Test func 設定を変えても覚え書きと番号はそのまま残る() throws {
         var bike = try register(.motorcycle)
         bike.frameNumber = "KC40-1000000"
         try store.save(bike)
         try store.save([Spec(name: "空気圧", value: "200")], of: bike.id, replacing: store.specs(of: bike.id))
-        let form = VehicleFormViewState(dependencies, editing: bike)
-        #expect(!form.isEdited)
-        form.draft.kind = .moped
-        try form.save()
+        let settings = VehicleInfoViewState(dependencies, of: bike.id).settings
+        settings.draft.kind = .moped
+        settings.save()
 
         bike.kind = .moped
         #expect(try store.vehicles == [bike])
         #expect(store.specs(of: bike.id).map(\.name) == ["空気圧"])
     }
 
+    @Test func 名前を空にしても前の名前が残る() throws {
+        let bike = try register(.motorcycle)
+        let settings = VehicleInfoViewState(dependencies, of: bike.id).settings
+        settings.draft.name = " "
+        settings.save()
+        #expect(settings.value == nil)
+        #expect(try store.vehicles == [bike])
+    }
+
+    @Test func 写真を選び直して外せる() throws {
+        let bike = try register(.motorcycle)
+        let settings = VehicleInfoViewState(dependencies, of: bike.id).settings
+        let photos = [1, 2].map { MaintenanceLog.Attachment(kind: .photo, fileName: "写真.heic", newData: Data([$0])) }
+        for photo in photos {
+            settings.draft.photo = photo
+            settings.save()
+            #expect(store.vehicle(bike.id)?.photo?.id == photo.id)
+        }
+        #expect(store.data(of: photos[0].stored) == nil)
+        settings.draft.photo = nil
+        settings.save()
+        #expect(store.vehicle(bike.id) == bike)
+    }
+
     // MARK: 覚え書き
 
     @Test func 覚え書きを足して並べ替えて消せる() throws {
         let bike = try register(.motorcycle)
-        let form = SpecsFormViewState(dependencies, of: bike.id)
-        #expect(!form.isEdited)
-        form.add()
-        #expect(!form.isEdited)
-        form.draft[3].value = "NGK CPR8EA-9"
-        #expect(form.isEdited && !form.canSave)
-        form.draft[3].name = "プラグ"
-        form.draft.remove(at: 0)
-        form.draft.swapAt(0, 2)
-        try form.save()
-        #expect(store.specs(of: bike.id) == form.draft)
+        let specs = VehicleInfoViewState(dependencies, of: bike.id).specs
+        let original = specs.draft
+        specs.draft.append(Spec())
+        specs.save()
+        #expect(store.specs(of: bike.id) == original)
+        #expect(specs.draft.count == 4)
+
+        specs.draft[3].value = "NGK CPR8EA-9"
+        specs.save()
+        #expect(specs.value == nil)
+        #expect(store.specs(of: bike.id) == original)
+
+        specs.draft[3].name = "プラグ"
+        specs.draft.remove(at: 0)
+        specs.draft.swapAt(0, 2)
+        specs.save()
+        #expect(store.specs(of: bike.id) == specs.draft)
         #expect(store.specs(of: bike.id).first?.name == "プラグ")
+    }
+
+    @Test func 直しているあいだに乗り物が消えても作り直さない() throws {
+        let bike = try register(.motorcycle)
+        let state = VehicleInfoViewState(dependencies, of: bike.id)
+        state.settings.draft.name = "CB250R"
+        state.specs.draft[0].value = "200"
+        try store.deleteVehicle(bike.id)
+        state.settings.save()
+        state.specs.save()
+        #expect(try store.vehicles.isEmpty)
+        #expect(!state.settings.failed && !state.specs.failed)
     }
 
     // MARK: 次回の時期
