@@ -29,7 +29,7 @@ private struct RecordsScreenView: View {
 
     var body: some View {
         NavigationStack(path: $state.path) {
-            RecordListView(months: state.months, vehicleID: vehicle.id)
+            RecordListView(years: state.years, vehicleID: vehicle.id)
                 .id(vehicle.id)
                 .navigationTitle(vehicle.name)
                 .navigationBarTitleDisplayMode(.inline)

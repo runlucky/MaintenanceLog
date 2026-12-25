@@ -1,21 +1,21 @@
 import SwiftUI
 
 struct RecordListView: View {
-    let months: [HomeViewState.Month]
+    let years: [HomeViewState.Year]
     let vehicleID: Vehicle.ID
 
     var body: some View {
-        List(months) { month in
+        List(years) { year in
             Section {
-                ForEach(month.rows) { row in
+                ForEach(year.rows) { row in
                     NavigationLink(value: HomeViewState.Route.record(row.id, of: vehicleID)) { RecordRowView(row: row) }
                 }
             } header: {
-                Text(month.id, format: .dateTime.year().month(.wide))
+                Text("\(year.id, format: .number.grouping(.never))年")
             }
         }
         .overlay {
-            if months.isEmpty {
+            if years.isEmpty {
                 ContentUnavailableView("まだ記録がありません", systemImage: "book.pages", description: Text("右下のボタンから記録を付けられます。"))
             }
         }

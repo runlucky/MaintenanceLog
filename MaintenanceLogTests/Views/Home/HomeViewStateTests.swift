@@ -14,7 +14,7 @@ import Testing
         let state = HomeViewState(dependencies)
         #expect(state.content == .registration)
         #expect(state.vehicle == nil)
-        #expect(state.months.isEmpty)
+        #expect(state.years.isEmpty)
     }
 
     @Test func 選んだ乗り物を覚えている() throws {
@@ -64,25 +64,26 @@ import Testing
         #expect(form.inspection == unfinished)
     }
 
-    @Test func 記録を月ごとに新しい順で並べ燃費を付ける() throws {
+    @Test func 記録を年ごとに新しい順で並べ燃費を付ける() throws {
         try dependencies.store.save(bike)
-        let first = Refueling(date: day(-30), odometer: 1_000, liters: 5)
+        let first = Refueling(date: day(-357), odometer: 1_000, liters: 5)
         let second = Refueling(date: day(-2), odometer: 1_200, liters: 5)
         let oil = Maintenance(date: day(-1), title: "オイル交換")
         try dependencies.store.save(first, of: bike.id)
         try dependencies.store.save(second, of: bike.id)
         try dependencies.store.save(oil, of: bike.id)
 
-        let months = HomeViewState(dependencies).months
-        #expect(months.map { $0.rows.map(\.record) } == [[.maintenance(oil), .refueling(second)], [.refueling(first)]])
-        #expect(months.flatMap(\.rows).map(\.kilometersPerLiter) == [nil, 40, nil])
+        let years = HomeViewState(dependencies).years
+        #expect(years.map(\.id) == [2026, 2025])
+        #expect(years.map { $0.rows.map(\.record) } == [[.maintenance(oil), .refueling(second)], [.refueling(first)]])
+        #expect(years.flatMap(\.rows).map(\.kilometersPerLiter) == [nil, 40, nil])
     }
 
-    @Test func 同じ月の記録は週が違っても一つにまとめる() throws {
+    @Test func 同じ年の記録は月が違っても一つにまとめる() throws {
         try dependencies.store.save(bike)
         try dependencies.store.save(Maintenance(date: day(-1), title: "洗車"), of: bike.id)
-        try dependencies.store.save(Maintenance(date: day(-20), title: "オイル交換"), of: bike.id)
-        #expect(HomeViewState(dependencies).months.map(\.rows.count) == [2])
+        try dependencies.store.save(Maintenance(date: day(-356), title: "オイル交換"), of: bike.id)
+        #expect(HomeViewState(dependencies).years.map(\.rows.count) == [2])
     }
 
     @Test func もう一度試すと画面が読み直す() async {
