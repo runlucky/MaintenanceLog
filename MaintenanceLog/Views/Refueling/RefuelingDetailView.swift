@@ -48,7 +48,7 @@ private struct StationSectionView: View {
                 if let coordinate {
                     let center = CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude)
                     Map(initialPosition: .camera(MapCamera(centerCoordinate: center, distance: 600))) {
-                        Marker("給油した場所", systemImage: "fuelpump.fill", coordinate: center)
+                        Marker("給油した場所", systemImage: RecordKind.refueling.systemImage, coordinate: center)
                     }
                     .frame(height: 160)
                     .listRowInsets(EdgeInsets())

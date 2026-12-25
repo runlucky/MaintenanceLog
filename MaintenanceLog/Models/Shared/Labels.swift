@@ -31,7 +31,7 @@ extension RecordKind {
 
     var systemImage: String {
         switch self {
-        case .refueling: "fuelpump"
+        case .refueling: "fuelpump.nozzle.and.drop"
         case .maintenance: "wrench.and.screwdriver"
         case .inspection: "checklist"
         }
