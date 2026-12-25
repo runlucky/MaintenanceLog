@@ -2,13 +2,22 @@ import Testing
 @testable import MaintenanceLog
 
 @Suite struct StringComparableTests {
-    @Test(arguments: ["おいる交換", "ｵｲﾙ交換", " オイル交換\n"]) func 書き方の違いをなくす(_ text: String) {
-        #expect(text.comparable == "オイル交換".comparable)
+    @Test(arguments: [
+        ("おいる交換", "オイル交換"), ("ｵｲﾙ交換", "オイル交換"), (" オイル交換\n", "オイル交換"),
+        ("ﾌﾞﾚｰｷﾊﾟｯﾄﾞ", "ブレーキパッド"), ("ＡＢＣ", "abc"),
+    ]) func 書き方の違いをなくす(_ text: String, _ expected: String) {
+        // act
+        let comparable = text.comparable
+
+        // assert
+        #expect(comparable == expected.comparable)
     }
 
-    @Test func 半角の濁点と英字の大小もそろえる() {
-        #expect("ﾌﾞﾚｰｷﾊﾟｯﾄﾞ".comparable == "ブレーキパッド".comparable)
-        #expect("ＡＢＣ".comparable == "abc".comparable)
-        #expect("オイル交換".comparable != "オイル点検".comparable)
+    @Test func 違う言葉は区別する() {
+        // act
+        let comparable = "オイル交換".comparable
+
+        // assert
+        #expect(comparable != "オイル点検".comparable)
     }
 }

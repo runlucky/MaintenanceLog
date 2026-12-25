@@ -38,7 +38,7 @@ extension UserDefaults {
 }
 
 /// 2026年12月23日から数えた日
-func day(_ number: Int) -> Date {
+nonisolated func day(_ number: Int) -> Date {
     Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 23 + number))!
 }
 
