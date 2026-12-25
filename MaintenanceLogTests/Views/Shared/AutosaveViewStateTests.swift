@@ -24,7 +24,8 @@ import Testing
         let autosave = editing()
         autosave.draft.memo = "10W-30"
         #expect(store.maintenance(oil.id)?.memo == "")
-        try await Task.sleep(for: .seconds(1.5))
+        // ほかのテストと並んで動くと、保存が1秒より遅れる
+        for _ in 0..<100 where store.maintenance(oil.id)?.memo == "" { try await Task.sleep(for: .milliseconds(100)) }
         #expect(store.maintenance(oil.id)?.memo == "10W-30")
     }
 
