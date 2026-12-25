@@ -30,9 +30,6 @@
     "%@ km/L" : {
       "shouldTranslate" : false
     },
-    "%@ L" : {
-      "shouldTranslate" : false
-    },
     "%@ m" : {
       "shouldTranslate" : false
     },
@@ -122,16 +119,6 @@
         }
       },
       "shouldTranslate" : false
-    },
-    "%lldか月" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld mo."
-          }
-        }
-      }
     },
     "1年あたり約%@ km" : {
       "localizations" : {
@@ -529,16 +516,6 @@
         }
       }
     },
-    "乗り物を編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Vehicle"
-          }
-        }
-      }
-    },
     "乗り物を追加" : {
       "localizations" : {
         "en" : {
@@ -719,6 +696,16 @@
         }
       }
     },
+    "写真を外しますか?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the photo?"
+          }
+        }
+      }
+    },
     "写真を外す" : {
       "localizations" : {
         "en" : {
@@ -789,18 +776,12 @@
         }
       }
     },
-    "前回から%lld km、燃費は%@ km/L" : {
+    "前回から%lld km" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld km since last time, %2$@ km/L"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "前回から%1$lld km、燃費は%2$@ km/L"
+            "value" : "%lld km since last fill-up"
           }
         }
       }
@@ -885,12 +866,42 @@
         }
       }
     },
+    "地図の場所を消しますか?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the location from the map?"
+          }
+        }
+      }
+    },
     "地図の場所を消す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove Map Location"
+          }
+        }
+      }
+    },
+    "外しますか?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this attachment?"
+          }
+        }
+      }
+    },
+    "外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
           }
         }
       }
@@ -975,6 +986,26 @@
         }
       }
     },
+    "必須の項目が空か、正しくない値があります。直すまでは、前の内容が残ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A required field is empty or a value isn't valid. The previous details are kept until you fix it."
+          }
+        }
+      }
+    },
+    "必須の項目が空か、正しくない値があるので、保存できません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can't be saved because a required field is empty or a value isn't valid."
+          }
+        }
+      }
+    },
     "整備" : {
       "localizations" : {
         "en" : {
@@ -1045,16 +1076,6 @@
         }
       }
     },
-    "整備を編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Maintenance"
-          }
-        }
-      }
-    },
     "整備を記録" : {
       "localizations" : {
         "en" : {
@@ -1066,16 +1087,6 @@
       }
     },
     "日付" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date"
-          }
-        }
-      }
-    },
-    "日時" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1408,6 +1419,16 @@
         }
       }
     },
+    "直近の走行距離は%lld km(%@)です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last odometer reading: %1$lld km (%2$@)"
+          }
+        }
+      }
+    },
     "省略" : {
       "localizations" : {
         "en" : {
@@ -1548,16 +1569,6 @@
         }
       }
     },
-    "給油を編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Refueling"
-          }
-        }
-      }
-    },
     "給油を記録" : {
       "localizations" : {
         "en" : {
@@ -1674,16 +1685,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Specs"
-          }
-        }
-      }
-    },
-    "覚え書きを編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit Specs"
           }
         }
       }

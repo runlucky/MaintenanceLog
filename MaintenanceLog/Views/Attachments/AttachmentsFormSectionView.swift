@@ -10,11 +10,17 @@ struct AttachmentsFormSectionView: View {
     let data: (Attachment) -> Data?
     @State private var picked: [PhotosPickerItem] = []
     @State private var importing = false
+    @State private var removing: Attachment? = nil
 
     var body: some View {
         Section(title) {
             if !attachments.isEmpty {
-                AttachmentStripView(attachments, data: data) { attachment in attachments.removeAll { $0.id == attachment.id } }
+                AttachmentStripView(attachments, data: data) { removing = $0 }
+                    .alert("外しますか?", item: $removing) { attachment in
+                        Button("外す", role: .destructive) { attachments.removeAll { $0.id == attachment.id } }
+                    } message: {
+                        Text($0.fileName)
+                    }
             }
             PhotosPicker(selection: $picked, matching: .images) { Label("写真を追加", systemImage: "photo.badge.plus") }
                 .disabled(loader.loading)

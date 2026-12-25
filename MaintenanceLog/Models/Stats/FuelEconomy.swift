@@ -35,9 +35,9 @@ nonisolated struct FuelEconomy: Sendable {
 
     /// それぞれの給油日からさかのぼった1年分で計算する
     func line(_ trend: Trend) -> [TrendPoint] {
-        points.map { point in
+        points.enumerated().map { index, point in
             let start = Calendar.gregorian.date(byAdding: .year, value: -1, to: point.date) ?? .distantPast
-            let year = points.filter { start < $0.date && $0.date <= point.date }
+            let year = points[...index].filter { start < $0.date }
             let value = switch trend {
             case .average: Double(year.map(\.distance).reduce(0, +)) / year.map(\.liters).reduce(0, +)
             case .median: median(year.map(\.kilometersPerLiter))

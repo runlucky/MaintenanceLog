@@ -69,20 +69,20 @@ import Observation
         var id: Record.ID { record.id }
     }
 
-    struct Month: Identifiable {
-        /// 月の初日
-        let id: Date
+    struct Year: Identifiable {
+        /// 西暦
+        let id: Int
         let rows: [Row]
     }
 
-    /// 月ごとの記録。新しい順
-    var months: [Month] {
+    /// 年ごとの記録。新しい順
+    var years: [Year] {
         guard let vehicle else { return [] }
         let records = dependencies.store.records(of: vehicle.id)
         let economy = FuelEconomy(records.compactMap { if case .refueling(let refueling) = $0 { refueling } else { nil } })
-        return Dictionary(grouping: records) { Calendar.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
-            .map { start, records in
-                Month(id: start, rows: records.map { Row(record: $0, kilometersPerLiter: economy.kilometersPerLiter(of: $0.id.value)) })
+        return Dictionary(grouping: records) { Calendar.gregorian.component(.year, from: $0.date) }
+            .map { year, records in
+                Year(id: year, rows: records.map { Row(record: $0, kilometersPerLiter: economy.kilometersPerLiter(of: $0.id.value)) })
             }
             .sorted { $1.id < $0.id }
     }

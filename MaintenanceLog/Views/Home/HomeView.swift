@@ -29,7 +29,7 @@ private struct RecordsScreenView: View {
 
     var body: some View {
         NavigationStack(path: $state.path) {
-            RecordListView(months: state.months, vehicleID: vehicle.id)
+            RecordListView(years: state.years, vehicleID: vehicle.id)
                 .id(vehicle.id)
                 .navigationTitle(vehicle.name)
                 .navigationBarTitleDisplayMode(.inline)
@@ -103,7 +103,7 @@ private struct AddRecordButtons: ToolbarContent {
         if kinds.contains(.refueling) {
             ToolbarSpacer(.fixed, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) {
-                Button("給油を記録", systemImage: "fuelpump.fill") { state.add(.refueling) }
+                Button("給油を記録", systemImage: RecordKind.refueling.systemImage) { state.add(.refueling) }
                     .buttonStyle(.glassProminent)
             }
         }
